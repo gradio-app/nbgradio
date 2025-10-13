@@ -15,11 +15,13 @@ class HTMLBuilder:
         mode: str = "local",
         port: int = 7860,
         overwrite: bool = False,
+        start_server: bool = True,
     ):
         self.output_dir = output_dir
         self.mode = mode
         self.port = port
         self.overwrite = overwrite
+        self.start_server = start_server
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
     def build_full_page(
@@ -42,6 +44,7 @@ class HTMLBuilder:
             port=self.port,
             output_dir=self.output_dir,
             overwrite=self.overwrite,
+            start_server=self.start_server,
         )
         gradio_apps, actual_port = gradio_apps
         self.port = actual_port
@@ -80,6 +83,7 @@ class HTMLBuilder:
             port=self.port,
             output_dir=self.output_dir,
             overwrite=self.overwrite,
+            start_server=self.start_server,
         )
         gradio_apps, actual_port = gradio_apps
         self.port = actual_port
@@ -303,6 +307,7 @@ def build_notebooks(
     mode: str = "local",
     port: int = 7860,
     overwrite: bool = False,
+    start_server: bool = True,
 ) -> tuple[List[Path], int]:
     """
     Build HTML output for multiple notebooks.
@@ -317,7 +322,7 @@ def build_notebooks(
     Returns:
         List of generated file paths
     """
-    builder = HTMLBuilder(output_dir, mode=mode, port=port, overwrite=overwrite)
+    builder = HTMLBuilder(output_dir, mode=mode, port=port, overwrite=overwrite, start_server=start_server)
     generated_files = []
 
     for notebook_path, (title, cells, gradio_cells) in notebook_data.items():

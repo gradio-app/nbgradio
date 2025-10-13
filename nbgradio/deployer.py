@@ -163,6 +163,7 @@ def deploy_gradio_apps(
     port: int = 7860,
     output_dir: Path = None,
     overwrite: bool = False,
+    start_server: bool = True,
 ) -> tuple[Dict[str, str], int]:
     """Deploy Gradio apps and return their URLs and the actual port used."""
     global _manager
@@ -175,7 +176,7 @@ def deploy_gradio_apps(
 
     app_urls = _manager.execute_gradio_cells(gradio_cells)
 
-    if mode == "local":
+    if mode == "local" and start_server:
         _manager.start_local_server()
 
     return app_urls, _manager.port

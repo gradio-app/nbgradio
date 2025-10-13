@@ -12,17 +12,17 @@ pip install nbgradio
 
 ### Quickstart
 
-Try `nbgradio` aftert installing it, instantly with our example notebook by running:
+Try `nbgradio` after installing it, instantly with our example notebook by running:
 
 ```bash
-nbgradio build https://github.com/gradio-app/nbgradio/blob/main/test_notebook.ipynb
+nbgradio serve https://github.com/gradio-app/nbgradio/blob/main/test_notebook.ipynb
 ```
 
 This will:
 - Download the example notebook from GitHub
 - Extract the Gradio apps from any cells that contain the Gradio Cell Syntax (`#nbgradio` comment in the first line)
 - Start a local FastAPI server at `http://localhost:7860` and launch each Gradio app on a separate page on that server.
-- Finally, generate a static HTML site in a `/site` directory with an `index.html` that is served as at the root `http://localhost:7860`.
+- Generate a static HTML site in a `/site` directory with an `index.html` that is served at the root `http://localhost:7860`.
 
 Open your browser to see the result! The notebook contains a simple greeting app that you can interact with.
 
@@ -46,7 +46,13 @@ demo = gr.Interface(
 demo.launch()
 ```
 
-Then build your static site:
+Then build and serve your notebook with live Gradio apps:
+
+```bash
+nbgradio serve notebook.ipynb
+```
+
+Or just build the static HTML without starting a server:
 
 ```bash
 nbgradio build notebook.ipynb
@@ -56,6 +62,10 @@ nbgradio build notebook.ipynb
 
 #### Multiple Notebooks
 ```bash
+# Serve multiple notebooks with live apps
+nbgradio serve notebook1.ipynb notebook2.ipynb --output-dir my-site
+
+# Or just build static HTML
 nbgradio build notebook1.ipynb notebook2.ipynb --output-dir my-site
 ```
 
@@ -66,7 +76,7 @@ nbgradio build notebook.ipynb --fragment --output-dir fragments
 
 #### Custom Port
 ```bash
-nbgradio build notebook.ipynb --port 8080
+nbgradio serve notebook.ipynb --port 8080
 ```
 
 ### Deploying to Hugging Face Spaces
@@ -148,6 +158,22 @@ Generated HTML includes:
 ```
 
 ## ⚙️ CLI Reference
+
+### `nbgradio serve` - Build and serve with live Gradio apps
+
+```bash
+nbgradio serve [OPTIONS] NOTEBOOKS...
+```
+
+**NOTEBOOKS:** One or more Jupyter notebook files (.ipynb) or URLs
+
+**Options:**
+- `--output-dir PATH` - Output directory (default: site)
+- `--port INTEGER` - Port for local Gradio apps (default: 7860)
+- `--fragment` - Output HTML fragments instead of full pages
+- `--no-browser` - Don't open browser automatically
+
+### `nbgradio build` - Build static HTML only
 
 ```bash
 nbgradio build [OPTIONS] NOTEBOOKS...
