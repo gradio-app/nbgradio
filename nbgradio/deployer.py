@@ -1,22 +1,28 @@
 import threading
+import io
+import os
 from pathlib import Path
 from typing import Dict, List
 
 import gradio as gr
 import uvicorn
+import huggingface_hub
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from huggingface_hub.errors import RepositoryNotFoundError
+from requests import HTTPError
 
 
 class GradioAppManager:
     """Manages Gradio app execution and deployment."""
 
-    def __init__(self, mode: str = "local", port: int = 7860, output_dir: Path = None):
+    def __init__(self, mode: str = "local", port: int = 7860, output_dir: Path = None, overwrite: bool = False):
         self.mode = mode
         self.port = port
         self.output_dir = output_dir or Path("site")
+        self.overwrite = overwrite
         self.apps = {}
         self.fastapi_app = None
         self.server_thread = None
@@ -71,6 +77,9 @@ class GradioAppManager:
                 if self.mode == "local":
                     self.apps[app_name] = gradio_app
                     app_urls[app_name] = f"http://localhost:{self.port}/{app_name}"
+                elif self.mode == "spaces":
+                    space_url = self._deploy_to_space(app_name, full_code)
+                    app_urls[app_name] = space_url
                 else:
                     app_urls[app_name] = f"https://huggingface.co/spaces/{app_name}"
 
@@ -135,6 +144,101 @@ class GradioAppManager:
         if self.server:
             self.server.should_exit = True
 
+    def _deploy_to_space(self, app_name: str, code: str) -> str:
+        """Deploy a Gradio app to Hugging Face Spaces."""
+        hf_api = huggingface_hub.HfApi()
+        
+        # Check if user is logged in
+        token = huggingface_hub.utils.get_token()
+        if not token:
+            print("Please login to Hugging Face:")
+            huggingface_hub.login(add_to_git_credential=False)
+            token = huggingface_hub.utils.get_token()
+        
+        # Get username
+        user_info = hf_api.whoami(token=token)
+        username = user_info["name"]
+        space_id = f"{username}/{app_name}"
+        
+        # Check if space exists
+        try:
+            repo_info = hf_api.repo_info(space_id, repo_type="space")
+            # Check if it has nbgradio tag
+            if "nbgradio" not in repo_info.tags:
+                if not self.overwrite:
+                    raise ValueError(f"Space {space_id} already exists and was not created with nbgradio. Either delete this space or pass in --overwrite flag if you are SURE that you'd like to overwrite this space.")
+                print(f"Overwriting existing space: {space_id}")
+            else:
+                print(f"Updating existing nbgradio space: {space_id}")
+        except RepositoryNotFoundError:
+            print(f"Creating new space: {space_id}")
+        
+        # Create or update the space
+        try:
+            huggingface_hub.create_repo(
+                space_id,
+                private=False,
+                space_sdk="gradio",
+                repo_type="space",
+                exist_ok=True,
+            )
+        except HTTPError as e:
+            if e.response.status_code in [401, 403]:
+                print("Need 'write' access token to create a Spaces repo.")
+                huggingface_hub.login(add_to_git_credential=False)
+                huggingface_hub.create_repo(
+                    space_id,
+                    private=False,
+                    space_sdk="gradio",
+                    repo_type="space",
+                    exist_ok=True,
+                )
+            else:
+                raise ValueError(f"Failed to create Space: {e}")
+        
+        # Create README.md
+        readme_content = f"""---
+title: {app_name}
+emoji: 🤗
+colorFrom: blue
+colorTo: red
+sdk: gradio
+sdk_version: {gr.__version__}
+app_file: app.py
+pinned: false
+tags:
+- nbgradio
+---
+
+# {app_name}
+
+This Gradio app was created with nbgradio.
+"""
+        
+        readme_buffer = io.BytesIO(readme_content.encode("utf-8"))
+        hf_api.upload_file(
+            path_or_fileobj=readme_buffer,
+            path_in_repo="README.md",
+            repo_id=space_id,
+            repo_type="space",
+        )
+        
+        # Create app.py
+        app_buffer = io.BytesIO(code.encode("utf-8"))
+        hf_api.upload_file(
+            path_or_fileobj=app_buffer,
+            path_in_repo="app.py",
+            repo_id=space_id,
+            repo_type="space",
+        )
+        
+        # Add nbgradio tag
+        hf_api.add_space_tag(space_id, "nbgradio")
+        
+        space_url = f"https://huggingface.co/spaces/{space_id}"
+        print(f"✅ Deployed {app_name} to {space_url}")
+        return space_url
+
 
 _manager = None
 
@@ -143,14 +247,15 @@ def deploy_gradio_apps(
     gradio_cells: Dict[str, List[str]], 
     mode: str = "local", 
     port: int = 7860, 
-    output_dir: Path = None
+    output_dir: Path = None,
+    overwrite: bool = False
 ) -> Dict[str, str]:
     """Deploy Gradio apps and return their URLs."""
     global _manager
 
     if _manager and _manager.server:
         _manager.stop_local_server()
-    _manager = GradioAppManager(mode=mode, port=port, output_dir=output_dir)
+    _manager = GradioAppManager(mode=mode, port=port, output_dir=output_dir, overwrite=overwrite)
 
     app_urls = _manager.execute_gradio_cells(gradio_cells)
 

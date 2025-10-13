@@ -67,6 +67,40 @@ nbgradio build notebook.ipynb --fragment --output-dir fragments
 nbgradio build notebook.ipynb --port 8080
 ```
 
+### Deploying to Hugging Face Spaces
+
+Deploy your Gradio apps directly to Hugging Face Spaces for public hosting:
+
+```bash
+nbgradio build notebook.ipynb --spaces
+```
+
+This will:
+- Prompt you to login to Hugging Face if not already authenticated
+- Create Spaces named `{username}/{app_name}` for each Gradio app
+- Deploy each app with proper README and `nbgradio` tag
+- Return URLs pointing to your live Spaces
+
+#### Why Deploy to Spaces?
+
+**Perfect for Static Hosting**: This is especially useful if you're deploying your static site to platforms like GitHub Pages, Netlify, or Vercel. These platforms can serve your static HTML, but they can't run Python/Gradio apps. By deploying the interactive components to Spaces, you get:
+
+- **Static HTML** → Hosted on GitHub Pages/Netlify (fast, free, CDN)
+- **Interactive Apps** → Hosted on Spaces (Python runtime, Gradio support)
+- **Seamless Integration** → Web Components automatically connect the two
+
+#### Overwriting Existing Spaces
+
+If a Space already exists, nbgradio will check if it was created with nbgradio (has the `nbgradio` tag):
+
+```bash
+# Safe update of existing nbgradio spaces
+nbgradio build notebook.ipynb --spaces
+
+# Overwrite any existing space (use with caution)
+nbgradio build notebook.ipynb --spaces --overwrite
+```
+
 ### Gradio Cell Syntax
 
 Mark cells with `#nbgradio name="app_name"`:
@@ -131,11 +165,12 @@ nbgradio build [OPTIONS] NOTEBOOKS...
 
 **Options:**
 - `--mode [local|spaces]` - Deployment mode (default: local)
+- `--spaces` - Deploy Gradio apps to Hugging Face Spaces
+- `--overwrite` - Overwrite existing Spaces (use with caution)
 - `--fragment` - Output HTML fragments instead of full pages
 - `--output-dir PATH` - Output directory (default: site)
 - `--port INTEGER` - Port for local Gradio apps (default: 7860)
 - `--theme TEXT` - Theme for generated site (not yet implemented)
-- `--token TEXT` - Hugging Face token for Spaces deployment (not yet implemented)
 
 ## 🧪 Development
 

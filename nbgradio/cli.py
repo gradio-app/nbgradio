@@ -22,6 +22,8 @@ def cli():
     default="local",
     help="Deployment mode for Gradio apps",
 )
+@click.option("--spaces", is_flag=True, help="Deploy Gradio apps to Hugging Face Spaces")
+@click.option("--overwrite", is_flag=True, help="Overwrite existing Spaces (use with caution)")
 @click.option(
     "--fragment", is_flag=True, help="Output HTML fragments instead of full pages"
 )
@@ -33,12 +35,11 @@ def cli():
 )
 @click.option("--port", type=int, default=7860, help="Port for local Gradio apps")
 @click.option("--theme", help="Theme for the generated site (not implemented)")
-@click.option(
-    "--token", help="Hugging Face token for Spaces deployment (not implemented)"
-)
 def build(
     notebooks: List[Path],
     mode: str,
+    spaces: bool,
+    overwrite: bool,
     fragment: bool,
     output_dir: Path,
     port: int,
@@ -58,14 +59,25 @@ def build(
         click.echo(f"Parsing {len(notebooks)} notebook(s)...")
         notebook_data = parse_notebooks(notebooks)
 
-        click.echo(f"Building HTML output in {output_dir}...")
-        generated_files = build_notebooks(
-            notebook_data=notebook_data,
-            output_dir=output_dir,
-            fragment_only=fragment,
-            mode=mode,
-            port=port,
-        )
+        if spaces:
+            click.echo("Deploying to Hugging Face Spaces...")
+            generated_files = build_notebooks(
+                notebook_data=notebook_data,
+                output_dir=output_dir,
+                fragment_only=fragment,
+                mode="spaces",
+                port=port,
+                overwrite=overwrite,
+            )
+        else:
+            click.echo(f"Building HTML output in {output_dir}...")
+            generated_files = build_notebooks(
+                notebook_data=notebook_data,
+                output_dir=output_dir,
+                fragment_only=fragment,
+                mode=mode,
+                port=port,
+            )
 
         click.echo(f"Successfully generated {len(generated_files)} file(s):")
         for file_path in generated_files:
