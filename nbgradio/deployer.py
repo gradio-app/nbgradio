@@ -139,7 +139,7 @@ class GradioAppManager:
         self.server_thread = threading.Thread(target=self.server.run, daemon=True)
         self.server_thread.start()
 
-        print(f"✅ nbgradio development server started!")
+        print("✅ nbgradio development server started!")
         if self.port != self.requested_port:
             print(
                 f"   ℹ️  Port {self.requested_port} was in use, using port {self.port} instead"

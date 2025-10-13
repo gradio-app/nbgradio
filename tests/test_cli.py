@@ -168,8 +168,6 @@ def test_cli_mode_option():
             [
                 "build",
                 str(notebook_path),
-                "--mode",
-                "local",
                 "--output-dir",
                 str(Path(tmpdir) / "output"),
             ],
@@ -183,8 +181,7 @@ def test_cli_mode_option():
             [
                 "build",
                 str(notebook_path),
-                "--mode",
-                "spaces",
+                "--spaces",
                 "--output-dir",
                 str(Path(tmpdir) / "output_spaces"),
             ],

@@ -96,14 +96,14 @@ def build(
             click.echo(f"  - {file_path}")
 
         if mode == "local":
-            click.echo(f"\n✅ Local build completed!")
+            click.echo("\n✅ Local build completed!")
             click.echo(f"   📄 View the generated HTML: {output_dir}/index.html")
             click.echo(
                 f"   🚀 To serve with live apps, run: nbgradio serve {' '.join(notebooks)}"
             )
         else:
             # Spaces mode - just show the generated HTML file
-            click.echo(f"\n✅ HTML generated for Spaces deployment!")
+            click.echo("\n✅ HTML generated for Spaces deployment!")
             click.echo(f"   📄 View the generated HTML: {output_dir}/index.html")
             click.echo("   📝 Note: Gradio apps are configured for Spaces deployment")
 

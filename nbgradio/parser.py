@@ -145,6 +145,8 @@ def parse_notebooks(
     for notebook_path in notebook_paths:
         try:
             results[str(notebook_path)] = parser.parse_notebook(notebook_path)
+        except FileNotFoundError:
+            raise  # Re-raise FileNotFoundError as-is
         except Exception as e:
             raise ValueError(f"Failed to parse notebook {notebook_path}: {e}")
 

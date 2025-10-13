@@ -90,7 +90,7 @@ def test_css_generation():
         css_content = builder._get_css_content()
 
         # Check for Pygments styles
-        assert "/* Pygments syntax highlighting */" in css_content
+        assert "/* Pygments syntax highlighting - Light theme */" in css_content
         assert ".highlight" in css_content
 
         # Check for custom nbgradio styles
@@ -115,8 +115,8 @@ def test_build_notebooks_single():
         notebook_data = {"test.ipynb": ("Test Notebook", cells, {})}
 
         # Build full page
-        generated_files = build_notebooks(
-            notebook_data, output_dir, fragment_only=False, mode="local", port=7860
+        generated_files, actual_port = build_notebooks(
+            notebook_data, output_dir, fragment_only=False, mode="local", port=7861
         )
 
         assert len(generated_files) == 1
