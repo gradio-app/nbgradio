@@ -1,4 +1,5 @@
 import re
+import socket
 import threading
 from pathlib import Path
 from typing import Dict, List
@@ -9,6 +10,20 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+
+
+def find_available_port(start_port: int = 7860) -> int:
+    """Find the next available port starting from start_port."""
+    port = start_port
+    while True:
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.bind(('0.0.0.0', port))
+                return port
+        except OSError:
+            port += 1
+            if port > 65535:  # Max port number
+                raise RuntimeError("No available ports found")
 
 
 class GradioAppManager:
@@ -22,7 +37,8 @@ class GradioAppManager:
         overwrite: bool = False,
     ):
         self.mode = mode
-        self.port = port
+        self.requested_port = port
+        self.port = find_available_port(port) if mode == "local" else port
         self.output_dir = output_dir or Path("site")
         self.overwrite = overwrite
         self.apps = {}
@@ -124,6 +140,8 @@ class GradioAppManager:
         self.server_thread.start()
 
         print(f"✅ nbgradio development server started!")
+        if self.port != self.requested_port:
+            print(f"   ℹ️  Port {self.requested_port} was in use, using port {self.port} instead")
         print(f"   📖 Main page: http://localhost:{self.port}/")
         for app_name in self.apps:
             print(
@@ -145,8 +163,8 @@ def deploy_gradio_apps(
     port: int = 7860,
     output_dir: Path = None,
     overwrite: bool = False,
-) -> Dict[str, str]:
-    """Deploy Gradio apps and return their URLs."""
+) -> tuple[Dict[str, str], int]:
+    """Deploy Gradio apps and return their URLs and the actual port used."""
     global _manager
 
     if _manager and _manager.server:
@@ -160,4 +178,4 @@ def deploy_gradio_apps(
     if mode == "local":
         _manager.start_local_server()
 
-    return app_urls
+    return app_urls, _manager.port

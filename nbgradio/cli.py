@@ -40,6 +40,7 @@ def cli():
 )
 @click.option("--port", type=int, default=7860, help="Port for local Gradio apps")
 @click.option("--theme", help="Theme for the generated site (not implemented)")
+@click.option("--no-browser", is_flag=True, help="Don't open browser automatically")
 def build(
     notebooks: List[str],
     mode: str,
@@ -49,6 +50,7 @@ def build(
     output_dir: Path,
     port: int,
     theme: str,
+    no_browser: bool,
 ):
     """
     Build static HTML websites from Jupyter notebooks with live Gradio apps.
@@ -107,11 +109,12 @@ def build(
             click.echo("   Press Ctrl+C to stop the server")
 
             # Open browser automatically
-            try:
-                webbrowser.open(f"http://localhost:{actual_port}/")
-                click.echo("   🌐 Opening browser...")
-            except Exception:
-                click.echo("   ⚠️  Could not open browser automatically")
+            if not no_browser:
+                try:
+                    webbrowser.open(f"http://localhost:{actual_port}/")
+                    click.echo("   🌐 Opening browser...")
+                except Exception:
+                    click.echo("   ⚠️  Could not open browser automatically")
 
             try:
                 while True:
