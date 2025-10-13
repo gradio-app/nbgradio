@@ -2,13 +2,13 @@
 
 Convert Jupyter notebooks to static HTML websites with **live Gradio apps** embedded using Web Components.
 
-## 📦 Installation
+## Installation
 
 ```bash
 pip install nbgradio
 ```
 
-## 🛠️ Usage
+## Usage
 
 ### Quickstart
 
@@ -58,18 +58,14 @@ Or just build the static HTML without starting a server:
 nbgradio build notebook.ipynb
 ```
 
-### Advanced Usage
+### More Usage
 
 #### Multiple Notebooks
 ```bash
-# Serve multiple notebooks with live apps
 nbgradio serve notebook1.ipynb notebook2.ipynb --output-dir my-site
-
-# Or just build static HTML
-nbgradio build notebook1.ipynb notebook2.ipynb --output-dir my-site
 ```
 
-#### Fragment Mode (for embedding)
+#### Fragment Mode (for embedding into an existing websites)
 ```bash
 nbgradio build notebook.ipynb --fragment --output-dir fragments
 ```
@@ -79,33 +75,27 @@ nbgradio build notebook.ipynb --fragment --output-dir fragments
 nbgradio serve notebook.ipynb --port 8080
 ```
 
-### Deploying to Hugging Face Spaces
+### Deploying to Hugging Face Spaces 🔥
 
-Deploy your Gradio apps directly to Hugging Face Spaces for public hosting:
+Deploy your Gradio apps directly to Hugging Face Spaces for public hosting with the `--spaces` flag:
 
 ```bash
 nbgradio build notebook.ipynb --spaces
 ```
 
-Or test your Spaces configuration locally before deploying:
-
-```bash
-nbgradio serve notebook.ipynb --spaces
-```
-
 This will:
 - Prompt you to login to Hugging Face if not already authenticated
-- Create Spaces named `{username}/{app_name}` for each Gradio app
+- Create Spaces named `{username}/{app_name}` for each Gradio app extracted from the jupyter notebook
 - Deploy each app with proper README and `nbgradio` tag
 - Return URLs pointing to your live Spaces
 
 #### Why Deploy to Spaces?
 
-**Perfect for Static Hosting**: This is especially useful if you're deploying your static site to platforms like GitHub Pages, Netlify, or Vercel. These platforms can serve your static HTML, but they can't run Python/Gradio apps. By deploying the interactive components to Spaces, you get:
+**Perfect for Static Hosting**: This is especially useful if you're deploying your static site to platforms like GitHub Pages or a static Hugging Face Space. These platforms can serve your static HTML, but they can't run Python/Gradio apps. By deploying the interactive components to Spaces, you get:
 
-- **Static HTML** → Hosted on GitHub Pages/Netlify (fast, free, CDN)
-- **Interactive Apps** → Hosted on Spaces (Python runtime, Gradio support)
-- **Seamless Integration** → Web Components automatically connect the two
+- **Static HTML** → Hosted on GitHub Pages/Static Hugging Face Space (fast, free, always on)
+- **Interactive Apps** → Hosted on Spaces with Python runtime and Gradio support
+- **Integration** → Web Components automatically connect the two
 
 ### Gradio Cell Syntax
 
@@ -136,9 +126,8 @@ demo.launch()
 ```
 
 **Key Points:**
-- Multiple cells with the same `name` are concatenated
+- Multiple cells with the same `name` are concatenated together 
 - The `demo.launch()` call is automatically removed
-- Apps are mounted at `http://localhost:7860/{app_name}`
 
 ## 📁 Output Structure
 
