@@ -9,7 +9,13 @@ from .renderer import render_cells
 class HTMLBuilder:
     """Builds HTML output from parsed notebooks."""
 
-    def __init__(self, output_dir: Path, mode: str = "local", port: int = 7860, overwrite: bool = False):
+    def __init__(
+        self,
+        output_dir: Path,
+        mode: str = "local",
+        port: int = 7860,
+        overwrite: bool = False,
+    ):
         self.output_dir = output_dir
         self.mode = mode
         self.port = port
@@ -31,7 +37,11 @@ class HTMLBuilder:
             Path to the generated HTML file
         """
         gradio_apps = deploy_gradio_apps(
-            gradio_cells, mode=self.mode, port=self.port, output_dir=self.output_dir, overwrite=self.overwrite
+            gradio_cells,
+            mode=self.mode,
+            port=self.port,
+            output_dir=self.output_dir,
+            overwrite=self.overwrite,
         )
 
         cells_html = render_cells(cells, gradio_apps)
@@ -63,7 +73,11 @@ class HTMLBuilder:
             Path to the generated HTML fragment
         """
         gradio_apps = deploy_gradio_apps(
-            gradio_cells, mode=self.mode, port=self.port, output_dir=self.output_dir, overwrite=self.overwrite
+            gradio_cells,
+            mode=self.mode,
+            port=self.port,
+            output_dir=self.output_dir,
+            overwrite=self.overwrite,
         )
 
         cells_html = render_cells(cells, gradio_apps)
@@ -285,7 +299,7 @@ def build_notebooks(
     mode: str = "local",
     port: int = 7860,
     overwrite: bool = False,
-) -> List[Path]:
+) -> tuple[List[Path], int]:
     """
     Build HTML output for multiple notebooks.
 
@@ -312,4 +326,4 @@ def build_notebooks(
             full_file = builder.build_full_page(title, cells, gradio_cells)
             generated_files.append(full_file)
 
-    return generated_files
+    return generated_files, builder.port

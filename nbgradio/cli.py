@@ -1,4 +1,5 @@
 import sys
+import webbrowser
 from pathlib import Path
 from typing import List
 
@@ -22,8 +23,12 @@ def cli():
     default="local",
     help="Deployment mode for Gradio apps",
 )
-@click.option("--spaces", is_flag=True, help="Deploy Gradio apps to Hugging Face Spaces")
-@click.option("--overwrite", is_flag=True, help="Overwrite existing Spaces (use with caution)")
+@click.option(
+    "--spaces", is_flag=True, help="Deploy Gradio apps to Hugging Face Spaces"
+)
+@click.option(
+    "--overwrite", is_flag=True, help="Overwrite existing Spaces (use with caution)"
+)
 @click.option(
     "--fragment", is_flag=True, help="Output HTML fragments instead of full pages"
 )
@@ -56,7 +61,7 @@ def build(
 
     # Validate notebooks (check if local files exist)
     for notebook in notebooks:
-        if not notebook.startswith(('http://', 'https://')):
+        if not notebook.startswith(("http://", "https://")):
             notebook_path = Path(notebook)
             if not notebook_path.exists():
                 click.echo(f"Error: Notebook file not found: {notebook}", err=True)
@@ -68,7 +73,7 @@ def build(
 
         if spaces:
             click.echo("Deploying to Hugging Face Spaces...")
-            generated_files = build_notebooks(
+            generated_files, actual_port = build_notebooks(
                 notebook_data=notebook_data,
                 output_dir=output_dir,
                 fragment_only=fragment,
@@ -78,7 +83,7 @@ def build(
             )
         else:
             click.echo(f"Building HTML output in {output_dir}...")
-            generated_files = build_notebooks(
+            generated_files, actual_port = build_notebooks(
                 notebook_data=notebook_data,
                 output_dir=output_dir,
                 fragment_only=fragment,
@@ -92,14 +97,26 @@ def build(
 
         if mode == "local":
             click.echo("\n🚀 Development server ready!")
-            click.echo(f"   📖 View your notebook: http://localhost:{port}/")
-            click.echo(f"   ⚡ Individual Gradio apps available at: http://localhost:{port}/<app_name>")
-            click.echo("\n💡 Tip: The main page shows your full notebook with embedded Gradio apps")
+            click.echo(f"   📖 View your notebook: http://localhost:{actual_port}/")
+            click.echo(
+                f"   ⚡ Individual Gradio apps available at: http://localhost:{actual_port}/<app_name>"
+            )
+            click.echo(
+                "\n💡 Tip: The main page shows your full notebook with embedded Gradio apps"
+            )
             click.echo("   Press Ctrl+C to stop the server")
-            
+
+            # Open browser automatically
+            try:
+                webbrowser.open(f"http://localhost:{actual_port}/")
+                click.echo("   🌐 Opening browser...")
+            except Exception:
+                click.echo("   ⚠️  Could not open browser automatically")
+
             try:
                 while True:
                     import time
+
                     time.sleep(1)
             except KeyboardInterrupt:
                 click.echo("\n👋 Server stopped. Goodbye!")

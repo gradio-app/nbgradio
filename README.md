@@ -2,15 +2,6 @@
 
 Convert Jupyter notebooks to static HTML websites with **live Gradio apps** embedded using Web Components.
 
-## 🚀 Features
-
-- **📖 Notebook Parsing**: Convert `.ipynb` files to static HTML
-- **⚡ Live Gradio Apps**: Embed interactive Gradio apps directly in your static site
-- **🎨 Syntax Highlighting**: Beautiful code highlighting using Pygments
-- **📱 Responsive Design**: Mobile-friendly layouts with modern CSS
-- **🔧 Flexible Output**: Generate full HTML pages or embeddable fragments
-- **🖥️ Local Development**: Built-in local server for testing Gradio apps
-
 ## 📦 Installation
 
 ```bash
@@ -21,7 +12,7 @@ pip install nbgradio
 
 ### Quickstart
 
-Try nbgradio instantly with our example notebook:
+Try `nbgradio` aftert installing it, instantly with our example notebook by running:
 
 ```bash
 nbgradio build https://github.com/gradio-app/nbgradio/blob/main/test_notebook.ipynb
@@ -29,13 +20,13 @@ nbgradio build https://github.com/gradio-app/nbgradio/blob/main/test_notebook.ip
 
 This will:
 - Download the example notebook from GitHub
-- Parse the Gradio app (`#nbgradio name="greet"`)
-- Generate a static HTML site with the live app embedded
-- Start a local server at `http://localhost:7860`
+- Extract the Gradio apps from any cells that contain the Gradio Cell Syntax (`#nbgradio` comment in the first line)
+- Start a local FastAPI server at `http://localhost:7860` and launch each Gradio app on a separate page on that server.
+- Finally, generate a static HTML site in a `/site` directory with an `index.html` that is served as at the root `http://localhost:7860`.
 
 Open your browser to see the result! The notebook contains a simple greeting app that you can interact with.
 
-### Basic Usage
+### With Your Own Notebooks
 
 Create a Jupyter notebook with Gradio cells marked with the `#nbgradio` comment:
 
@@ -61,11 +52,6 @@ Then build your static site:
 nbgradio build notebook.ipynb
 ```
 
-This generates a `site/` directory with:
-- `index.html` - Your notebook as a static HTML page with live Gradio apps
-- `static/style.css` - Styling for the page
-- Local Gradio server running at `http://localhost:7860`
-
 ### Advanced Usage
 
 #### Multiple Notebooks
@@ -81,18 +67,6 @@ nbgradio build notebook.ipynb --fragment --output-dir fragments
 #### Custom Port
 ```bash
 nbgradio build notebook.ipynb --port 8080
-```
-
-#### Using URLs
-```bash
-# GitHub notebooks (automatically converts blob URLs to raw)
-nbgradio build https://github.com/user/repo/blob/main/notebook.ipynb
-
-# Direct notebook URLs
-nbgradio build https://example.com/notebook.ipynb
-
-# Mix local files and URLs
-nbgradio build local.ipynb https://github.com/user/repo/blob/main/remote.ipynb
 ```
 
 ### Deploying to Hugging Face Spaces
@@ -116,18 +90,6 @@ This will:
 - **Static HTML** → Hosted on GitHub Pages/Netlify (fast, free, CDN)
 - **Interactive Apps** → Hosted on Spaces (Python runtime, Gradio support)
 - **Seamless Integration** → Web Components automatically connect the two
-
-#### Overwriting Existing Spaces
-
-If a Space already exists, nbgradio will check if it was created with nbgradio (has the `nbgradio` tag):
-
-```bash
-# Safe update of existing nbgradio spaces
-nbgradio build notebook.ipynb --spaces
-
-# Overwrite any existing space (use with caution)
-nbgradio build notebook.ipynb --spaces --overwrite
-```
 
 ### Gradio Cell Syntax
 
@@ -222,7 +184,7 @@ ruff format nbgradio/ tests/
 
 - Python ≥ 3.9
 - Jupyter notebooks with nbformat ≥ 5.0
-- Gradio ≥ 4.0
+- Gradio ≥ 5.0
 
 ## 🤝 Contributing
 

@@ -1,10 +1,10 @@
 import re
-import requests
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Union
 from urllib.parse import urlparse
 
 import nbformat
+import requests
 
 
 class NotebookCell:
@@ -107,7 +107,7 @@ class NotebookParser:
         try:
             response = requests.get(url, timeout=30)
             response.raise_for_status()
-            
+
             # Try to parse as JSON (raw notebook)
             try:
                 return nbformat.reads(response.text, as_version=4)
@@ -120,7 +120,7 @@ class NotebookParser:
                     return nbformat.reads(response.text, as_version=4)
                 else:
                     raise ValueError(f"Could not parse notebook from URL: {url}")
-                    
+
         except requests.RequestException as e:
             raise ValueError(f"Failed to fetch notebook from URL {url}: {e}")
 
