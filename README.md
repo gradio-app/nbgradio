@@ -211,3 +211,4 @@ MIT License - see [LICENSE](LICENSE) file for details.
 - [GitHub Repository](https://github.com/gradio-app/nbgradio)
 - [PyPI Package](https://pypi.org/project/nbgradio/)
 - [Gradio Documentation](https://gradio.app/docs/)
+- The excellent [nbconvert](https://nbconvert.readthedocs.io/en/latest/) and [nbdev](https://nbdev.fast.ai/) projects, which provided inspiration for `nbgradio`!
