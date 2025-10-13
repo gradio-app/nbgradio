@@ -63,13 +63,14 @@ class NotebookParser:
 
             if cell_type == "code":
                 match = self.gradio_pattern.search(source)
-                gradio_name = match.group(1)
-                notebook_cell.is_gradio = True
-                notebook_cell.gradio_name = gradio_name
+                if match:
+                    gradio_name = match.group(1)
+                    notebook_cell.is_gradio = True
+                    notebook_cell.gradio_name = gradio_name
 
-                if gradio_name not in gradio_cells:
-                    gradio_cells[gradio_name] = []
-                gradio_cells[gradio_name].append(source)
+                    if gradio_name not in gradio_cells:
+                        gradio_cells[gradio_name] = []
+                    gradio_cells[gradio_name].append(source)
 
             cells.append(notebook_cell)
 
