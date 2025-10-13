@@ -43,6 +43,8 @@ class HTMLBuilder:
             output_dir=self.output_dir,
             overwrite=self.overwrite,
         )
+        gradio_apps, actual_port = gradio_apps
+        self.port = actual_port
 
         cells_html = render_cells(cells, gradio_apps)
 
@@ -79,6 +81,8 @@ class HTMLBuilder:
             output_dir=self.output_dir,
             overwrite=self.overwrite,
         )
+        gradio_apps, actual_port = gradio_apps
+        self.port = actual_port
 
         cells_html = render_cells(cells, gradio_apps)
 

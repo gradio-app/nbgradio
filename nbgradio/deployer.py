@@ -58,6 +58,7 @@ class GradioAppManager:
         app_urls = {}
 
         for app_name, code_strings in gradio_cells.items():
+            print(f"DEBUG: Processing app '{app_name}' with {len(code_strings)} code strings")
             try:
                 full_code = "\n".join(code_strings)
 
@@ -89,7 +90,10 @@ class GradioAppManager:
 
                 if gradio_app is None:
                     print(f"Warning: No Gradio app found in {app_name}")
+                    print(f"DEBUG: Available namespace keys: {list(namespace.keys())}")
                     continue
+                else:
+                    print(f"DEBUG: Found Gradio app '{app_name}' of type {type(gradio_app)}")
 
                 if hasattr(gradio_app, "dev_mode"):
                     gradio_app.dev_mode = False
@@ -133,12 +137,15 @@ class GradioAppManager:
         for app_name, gradio_app in self.apps.items():
             gr.mount_gradio_app(self.fastapi_app, gradio_app, path=f"/{app_name}")
 
-        index_file = self.output_dir / "index.html"
-        if index_file.exists():
-
-            @self.fastapi_app.get("/")
-            async def serve_main_page():
+        # Always define the root route
+        @self.fastapi_app.get("/")
+        async def serve_main_page():
+            index_file = self.output_dir / "index.html"
+            if index_file.exists():
                 return FileResponse(str(index_file))
+            else:
+                from fastapi.responses import HTMLResponse
+                return HTMLResponse("<h1>No index.html found</h1>", status_code=404)
 
         config = uvicorn.Config(
             self.fastapi_app, host="0.0.0.0", port=self.port, log_level="warning"
@@ -267,8 +274,8 @@ def deploy_gradio_apps(
     port: int = 7860,
     output_dir: Path = None,
     overwrite: bool = False,
-) -> Dict[str, str]:
-    """Deploy Gradio apps and return their URLs."""
+) -> tuple[Dict[str, str], int]:
+    """Deploy Gradio apps and return their URLs and actual port used."""
     global _manager
 
     if _manager and _manager.server:
@@ -282,4 +289,4 @@ def deploy_gradio_apps(
     if mode == "local":
         _manager.start_local_server()
 
-    return app_urls
+    return app_urls, _manager.port
