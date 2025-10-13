@@ -14,10 +14,11 @@ from fastapi.staticfiles import StaticFiles
 class GradioAppManager:
     """Manages Gradio app execution and deployment."""
 
-    def __init__(self, mode: str = "local", port: int = 7860, output_dir: Path = None):
+    def __init__(self, mode: str = "local", port: int = 7860, output_dir: Path = None, overwrite: bool = False):
         self.mode = mode
         self.port = port
         self.output_dir = output_dir or Path("site")
+        self.overwrite = overwrite
         self.apps = {}
         self.fastapi_app = None
         self.server_thread = None
@@ -141,14 +142,15 @@ def deploy_gradio_apps(
     gradio_cells: Dict[str, List[str]], 
     mode: str = "local", 
     port: int = 7860, 
-    output_dir: Path = None
+    output_dir: Path = None,
+    overwrite: bool = False
 ) -> Dict[str, str]:
     """Deploy Gradio apps and return their URLs."""
     global _manager
 
     if _manager and _manager.server:
         _manager.stop_local_server()
-    _manager = GradioAppManager(mode=mode, port=port, output_dir=output_dir)
+    _manager = GradioAppManager(mode=mode, port=port, output_dir=output_dir, overwrite=overwrite)
 
     app_urls = _manager.execute_gradio_cells(gradio_cells)
 
