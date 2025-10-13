@@ -51,7 +51,7 @@ def build(
     NOTEBOOKS: One or more Jupyter notebook files (.ipynb) or URLs
     """
     mode = "local"  # Default mode
-    
+
     if not notebooks:
         click.echo("Error: No notebook files specified", err=True)
         sys.exit(1)
@@ -98,7 +98,9 @@ def build(
         if mode == "local":
             click.echo(f"\n✅ Local build completed!")
             click.echo(f"   📄 View the generated HTML: {output_dir}/index.html")
-            click.echo(f"   🚀 To serve with live apps, run: nbgradio serve {' '.join(notebooks)}")
+            click.echo(
+                f"   🚀 To serve with live apps, run: nbgradio serve {' '.join(notebooks)}"
+            )
         else:
             # Spaces mode - just show the generated HTML file
             click.echo(f"\n✅ HTML generated for Spaces deployment!")
@@ -152,9 +154,9 @@ def serve(
         click.echo("Error: --spaces flag is not supported with serve command", err=True)
         click.echo("Use 'nbgradio build --spaces' for Spaces deployment", err=True)
         sys.exit(1)
-    
+
     mode = "local"
-    
+
     if not notebooks:
         click.echo("Error: No notebook files specified", err=True)
         sys.exit(1)

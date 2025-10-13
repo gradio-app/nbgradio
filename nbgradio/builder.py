@@ -322,7 +322,9 @@ def build_notebooks(
     Returns:
         List of generated file paths
     """
-    builder = HTMLBuilder(output_dir, mode=mode, port=port, overwrite=overwrite, start_server=start_server)
+    builder = HTMLBuilder(
+        output_dir, mode=mode, port=port, overwrite=overwrite, start_server=start_server
+    )
     generated_files = []
 
     for notebook_path, (title, cells, gradio_cells) in notebook_data.items():

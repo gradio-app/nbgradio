@@ -18,7 +18,7 @@ def find_available_port(start_port: int = 7860) -> int:
     while True:
         try:
             with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-                s.bind(('0.0.0.0', port))
+                s.bind(("0.0.0.0", port))
                 return port
         except OSError:
             port += 1
@@ -141,7 +141,9 @@ class GradioAppManager:
 
         print(f"✅ nbgradio development server started!")
         if self.port != self.requested_port:
-            print(f"   ℹ️  Port {self.requested_port} was in use, using port {self.port} instead")
+            print(
+                f"   ℹ️  Port {self.requested_port} was in use, using port {self.port} instead"
+            )
         print(f"   📖 Main page: http://localhost:{self.port}/")
         for app_name in self.apps:
             print(
