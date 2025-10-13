@@ -136,7 +136,7 @@ class HTMLBuilder:
 .nbgradio-content {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 10px;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     line-height: 1.6;
 }
@@ -147,13 +147,13 @@ class HTMLBuilder:
 }
 
 .cell {
-    margin-bottom: 20px;
+    margin-bottom: 10px;
     border-radius: 8px;
     overflow: hidden;
 }
 
 .cell-markdown {
-    padding: 20px;
+    padding: 12px;
     background: #f8f9fa;
     border-left: 4px solid #007acc;
 }
@@ -182,7 +182,7 @@ class HTMLBuilder:
 
 .cell-markdown pre {
     background: #f8f9fa;
-    padding: 16px;
+    padding: 8px;
     border-radius: 8px;
     overflow-x: auto;
     border: 1px solid #e9ecef;
@@ -200,7 +200,7 @@ class HTMLBuilder:
 
 .cell-code pre {
     margin: 0;
-    padding: 16px;
+    padding: 8px;
     overflow-x: auto;
 }
 
@@ -211,7 +211,7 @@ class HTMLBuilder:
 }
 
 .cell-gradio {
-    margin: 20px 0;
+    margin: 10px 0;
     border: 1px solid #e9ecef;
     border-radius: 8px;
     overflow: hidden;
@@ -227,12 +227,12 @@ class HTMLBuilder:
 /* Responsive design */
 @media (max-width: 768px) {
     .nbgradio-content {
-        padding: 10px;
+        padding: 5px;
     }
     
     .cell-markdown,
     .cell-code {
-        padding: 12px;
+        padding: 8px;
     }
 }
 """
