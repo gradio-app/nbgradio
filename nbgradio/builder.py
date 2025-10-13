@@ -128,11 +128,45 @@ class HTMLBuilder:
         """Get CSS content for styling."""
         from pygments.formatters import HtmlFormatter
 
+        # Light theme syntax highlighting
         formatter = HtmlFormatter(style="default")
         pygments_css = formatter.get_style_defs(".highlight")
 
+        # Dark theme syntax highlighting
+        formatter_dark = HtmlFormatter(style="monokai")
+        pygments_css_dark = formatter_dark.get_style_defs(".highlight")
+
         base_css = """
+/* CSS Custom Properties for theming */
+:root {
+    --bg-color: #ffffff;
+    --text-color: #333333;
+    --border-color: #e9ecef;
+    --code-bg: #e9ecef;
+    --markdown-bg: #f8f9fa;
+    --markdown-border: #007acc;
+    --cell-bg: #f8f9fa;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-color: #1a1a1a;
+        --text-color: #e0e0e0;
+        --border-color: #404040;
+        --code-bg: #0f0f11;
+        --markdown-bg: #0f0f11;
+        --markdown-border: #4a9eff;
+        --cell-bg: #0f0f11;
+    }
+}
+
 /* nbgradio CSS */
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
 .nbgradio-content {
     max-width: 1200px;
     margin: 0 auto;
@@ -154,8 +188,9 @@ class HTMLBuilder:
 
 .cell-markdown {
     padding: 12px;
-    background: #f8f9fa;
-    border-left: 4px solid #007acc;
+    background: var(--markdown-bg);
+    border-left: 4px solid var(--markdown-border);
+    transition: background-color 0.3s ease;
 }
 
 .cell-markdown h1,
@@ -165,27 +200,29 @@ class HTMLBuilder:
 .cell-markdown h5,
 .cell-markdown h6 {
     margin-top: 0;
-    color: #333;
+    color: var(--text-color);
 }
 
 .cell-markdown p {
     margin-bottom: 16px;
+    color: var(--text-color);
 }
 
 .cell-markdown code {
-    background: #e9ecef;
+    background: var(--code-bg);
     padding: 2px 6px;
     border-radius: 4px;
     font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
     font-size: 0.9em;
+    color: var(--text-color);
 }
 
 .cell-markdown pre {
-    background: #f8f9fa;
+    background: var(--markdown-bg);
     padding: 8px;
     border-radius: 8px;
     overflow-x: auto;
-    border: 1px solid #e9ecef;
+    border: 1px solid var(--border-color);
 }
 
 .cell-markdown pre code {
@@ -194,8 +231,9 @@ class HTMLBuilder:
 }
 
 .cell-code {
-    background: #f8f9fa;
-    border: 1px solid #e9ecef;
+    background: var(--cell-bg);
+    border: 1px solid var(--border-color);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .cell-code pre {
@@ -208,11 +246,11 @@ class HTMLBuilder:
     font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
     font-size: 14px;
     line-height: 1.5;
+    color: var(--text-color);
 }
 
 .cell-gradio {
-    margin: 10px 0;
-    border: 1px solid #e9ecef;
+    margin: 5px 0;
     border-radius: 8px;
     overflow: hidden;
 }
@@ -221,8 +259,6 @@ class HTMLBuilder:
     width: 100%;
     min-height: 400px;
 }
-
-/* Syntax highlighting */
 
 /* Responsive design */
 @media (max-width: 768px) {
@@ -236,8 +272,20 @@ class HTMLBuilder:
     }
 }
 """
-        return f"""/* Pygments syntax highlighting */
+        return f"""/* Pygments syntax highlighting - Light theme */
 {pygments_css}
+
+/* Pygments syntax highlighting - Dark theme */
+@media (prefers-color-scheme: dark) {{
+{pygments_css_dark}
+}}
+
+/* Override Pygments background in dark mode to match cell background */
+@media (prefers-color-scheme: dark) {{
+    .highlight {{
+        background: #0f0f11 !important;
+    }}
+}}
 
 {base_css}"""
 
