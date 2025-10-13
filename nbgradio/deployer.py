@@ -1,3 +1,4 @@
+import io
 import re
 import socket
 import threading
@@ -5,11 +6,14 @@ from pathlib import Path
 from typing import Dict, List
 
 import gradio as gr
+import huggingface_hub
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from huggingface_hub.errors import RepositoryNotFoundError
+from requests import HTTPError
 
 
 def find_available_port(start_port: int = 7860) -> int:
@@ -24,6 +28,139 @@ def find_available_port(start_port: int = 7860) -> int:
             port += 1
             if port > 65535:  # Max port number
                 raise RuntimeError("No available ports found")
+
+
+def get_hf_username() -> str:
+    """Get the current user's Hugging Face username."""
+    try:
+        api = huggingface_hub.HfApi()
+        user_info = api.whoami()
+        return user_info["name"]
+    except Exception as e:
+        print(f"Error getting HF username: {e}")
+        print("Please make sure you're logged in with `huggingface-cli login`")
+        raise
+
+
+def deploy_gradio_space(app_name: str, code_strings: List[str], username: str, overwrite: bool = False) -> str:
+    """Deploy a Gradio app to Hugging Face Spaces."""
+    space_id = f"{username}/{app_name}"
+    
+    try:
+        # Check if space already exists
+        try:
+            huggingface_hub.repo_info(space_id, repo_type="space")
+            if not overwrite:
+                print(f"Space {space_id} already exists. Use --overwrite to replace it.")
+                return space_id
+            print(f"Overwriting existing space: {space_id}")
+        except RepositoryNotFoundError:
+            print(f"Creating new space: {space_id}")
+            
+        # Create or update the space
+        try:
+            huggingface_hub.create_repo(
+                space_id,
+                private=False,
+                space_sdk="gradio",
+                repo_type="space",
+                exist_ok=True,
+            )
+        except HTTPError as e:
+            if e.response.status_code in [401, 403]:  # unauthorized or forbidden
+                print("Need 'write' access token to create a Spaces repo.")
+                huggingface_hub.login(add_to_git_credential=False)
+                huggingface_hub.create_repo(
+                    space_id,
+                    private=False,
+                    space_sdk="gradio",
+                    repo_type="space",
+                    exist_ok=True,
+                )
+            else:
+                raise ValueError(f"Failed to create Space: {e}")
+        
+        api = huggingface_hub.HfApi()
+        
+        # Prepare the app code
+        full_code = "\n".join(code_strings)
+        
+        # Remove #nbgradio comments and .launch() calls
+        lines = full_code.split("\n")
+        nbgradio_pattern = re.compile(r"#\s*nbgradio")
+        lines = [line for line in lines if not nbgradio_pattern.match(line.strip())]
+        
+        modified_lines = []
+        for line in lines:
+            if ".launch()" in line:
+                # Replace .launch() with .launch() for spaces
+                modified_lines.append(line.replace(".launch()", ".launch()"))
+            else:
+                modified_lines.append(line)
+        
+        app_code = "\n".join(modified_lines)
+        
+        # Add the launch call at the end if not present
+        if not any(".launch()" in line for line in modified_lines):
+            app_code += "\n\nif __name__ == '__main__':\n    demo.launch()"
+        
+        # Create app.py content
+        app_py_content = f"""import gradio as gr
+
+{app_code}
+"""
+        
+        # Upload app.py
+        app_py_buffer = io.BytesIO(app_py_content.encode("utf-8"))
+        api.upload_file(
+            path_or_fileobj=app_py_buffer,
+            path_in_repo="app.py",
+            repo_id=space_id,
+            repo_type="space",
+        )
+        
+        # Create requirements.txt with minimal dependencies
+        requirements_content = f"gradio>={gr.__version__}"
+        requirements_buffer = io.BytesIO(requirements_content.encode("utf-8"))
+        api.upload_file(
+            path_or_fileobj=requirements_buffer,
+            path_in_repo="requirements.txt",
+            repo_id=space_id,
+            repo_type="space",
+        )
+        
+        # Create README.md
+        readme_content = f"""---
+title: {app_name}
+emoji: 🧩
+colorFrom: blue
+colorTo: purple
+sdk: gradio
+sdk_version: {gr.__version__}
+app_file: app.py
+pinned: false
+tags:
+  - nbgradio
+---
+
+# {app_name}
+
+This Gradio app was deployed from a Jupyter notebook using [nbgradio](https://github.com/gradio-app/nbgradio).
+"""
+        readme_buffer = io.BytesIO(readme_content.encode("utf-8"))
+        api.upload_file(
+            path_or_fileobj=readme_buffer,
+            path_in_repo="README.md",
+            repo_id=space_id,
+            repo_type="space",
+        )
+        
+        print(f"✅ Successfully deployed to: https://huggingface.co/spaces/{space_id}")
+        return space_id
+        
+    except Exception as e:
+        print(f"❌ Failed to deploy {app_name}: {e}")
+        raise
 
 
 class GradioAppManager:
@@ -55,51 +192,66 @@ class GradioAppManager:
 
         app_urls = {}
 
-        for app_name, code_strings in gradio_cells.items():
+        if self.mode == "spaces":
+            # Get username from HF API
             try:
-                full_code = "\n".join(code_strings)
-
-                lines = full_code.split("\n")
-                nbgradio_pattern = re.compile(r"#\s*nbgradio")
-                lines = [
-                    line for line in lines if not nbgradio_pattern.match(line.strip())
-                ]
-
-                modified_lines = []
-                for line in lines:
-                    if ".launch()" in line:
-                        continue
-                    modified_lines.append(line)
-                full_code = "\n".join(modified_lines)
-
-                namespace = {
-                    "__builtins__": __builtins__,
-                    "gr": gr,
-                    "gradio": gr,
-                }
-
-                exec(full_code, namespace)
-
-                gradio_app = None
-                for key, value in namespace.items():
-                    if isinstance(value, (gr.Interface, gr.Blocks, gr.ChatInterface)):
-                        gradio_app = value
-                        break
-
-                if gradio_app is None:
+                username = get_hf_username()
+            except Exception as e:
+                print(f"Failed to get HF username: {e}")
+                return {}
+            
+            # Deploy each app to Spaces
+            for app_name, code_strings in gradio_cells.items():
+                try:
+                    space_id = deploy_gradio_space(app_name, code_strings, username, self.overwrite)
+                    app_urls[app_name] = space_id
+                except Exception as e:
+                    print(f"Failed to deploy {app_name}: {e}")
                     continue
+        else:
+            # Local mode - execute and serve locally
+            for app_name, code_strings in gradio_cells.items():
+                try:
+                    full_code = "\n".join(code_strings)
 
-                if hasattr(gradio_app, "dev_mode"):
-                    gradio_app.dev_mode = False
+                    lines = full_code.split("\n")
+                    nbgradio_pattern = re.compile(r"#\s*nbgradio")
+                    lines = [
+                        line for line in lines if not nbgradio_pattern.match(line.strip())
+                    ]
 
-                if self.mode == "local":
+                    modified_lines = []
+                    for line in lines:
+                        if ".launch()" in line:
+                            continue
+                        modified_lines.append(line)
+                    full_code = "\n".join(modified_lines)
+
+                    namespace = {
+                        "__builtins__": __builtins__,
+                        "gr": gr,
+                        "gradio": gr,
+                    }
+
+                    exec(full_code, namespace)
+
+                    gradio_app = None
+                    for key, value in namespace.items():
+                        if isinstance(value, (gr.Interface, gr.Blocks, gr.ChatInterface)):
+                            gradio_app = value
+                            break
+
+                    if gradio_app is None:
+                        continue
+
+                    if hasattr(gradio_app, "dev_mode"):
+                        gradio_app.dev_mode = False
+
                     self.apps[app_name] = gradio_app
                     app_urls[app_name] = f"http://localhost:{self.port}/{app_name}"
-                else:
-                    app_urls[app_name] = f"https://huggingface.co/spaces/{app_name}"
 
-            except Exception:
-                continue
+                except Exception:
+                    continue
 
         return app_urls
 

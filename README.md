@@ -87,6 +87,12 @@ Deploy your Gradio apps directly to Hugging Face Spaces for public hosting:
 nbgradio build notebook.ipynb --spaces
 ```
 
+Or test your Spaces configuration locally before deploying:
+
+```bash
+nbgradio serve notebook.ipynb --spaces
+```
+
 This will:
 - Prompt you to login to Hugging Face if not already authenticated
 - Create Spaces named `{username}/{app_name}` for each Gradio app
@@ -168,6 +174,8 @@ nbgradio serve [OPTIONS] NOTEBOOKS...
 **NOTEBOOKS:** One or more Jupyter notebook files (.ipynb) or URLs
 
 **Options:**
+- `--spaces` - Serve with Spaces configuration (for testing Spaces deployments)
+- `--overwrite` - Overwrite existing Spaces (use with caution)
 - `--output-dir PATH` - Output directory (default: site)
 - `--port INTEGER` - Port for local Gradio apps (default: 7860)
 - `--fragment` - Output HTML fragments instead of full pages

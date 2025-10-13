@@ -29,15 +29,22 @@ class CellRenderer:
         else:
             return f"<div class='cell cell-{cell.cell_type}'>{html.escape(cell.source)}</div>"
 
-    def render_gradio_cell(self, gradio_name: str, app_url: str) -> str:
+    def render_gradio_cell(self, gradio_name: str, app_url: str, use_space_attribute: bool = False) -> str:
         """Render a Gradio cell with Web Component and loading state."""
+        if use_space_attribute:
+            # For Spaces: use space= attribute with username/appname format
+            gradio_tag = f'<gradio-app space="{app_url}" class="gradio-app" style="display: none;"></gradio-app>'
+        else:
+            # For local: use src= attribute with full URL
+            gradio_tag = f'<gradio-app src="{app_url}" class="gradio-app" style="display: none;"></gradio-app>'
+            
         return f"""
 <div class="cell cell-gradio" id="gradio-cell-{gradio_name}">
     <div class="gradio-loading-container">
         <div class="gradio-spinner"></div>
         <span class="gradio-loading-text">Loading...</span>
     </div>
-    <gradio-app src="{app_url}" class="gradio-app" style="display: none;"></gradio-app>
+    {gradio_tag}
     <script>
         (function() {{
             const gradioApp = document.querySelector('#gradio-cell-{gradio_name} gradio-app');
@@ -124,7 +131,7 @@ class CellRenderer:
 
 
 def render_cells(
-    cells: List[NotebookCell], gradio_apps: Optional[Dict[str, str]] = None
+    cells: List[NotebookCell], gradio_apps: Optional[Dict[str, str]] = None, mode: str = "local"
 ) -> str:
     """
     Render a list of cells to HTML.
@@ -132,19 +139,21 @@ def render_cells(
     Args:
         cells: List of notebook cells
         gradio_apps: Optional dict mapping gradio names to app URLs
+        mode: Deployment mode ('local' or 'spaces')
 
     Returns:
         HTML string
     """
     renderer = CellRenderer()
     html_parts = []
+    use_space_attribute = (mode == "spaces")
 
     for cell in cells:
         if cell.is_gradio:
             if gradio_apps and cell.gradio_name in gradio_apps:
                 html_parts.append(
                     renderer.render_gradio_cell(
-                        cell.gradio_name, gradio_apps[cell.gradio_name]
+                        cell.gradio_name, gradio_apps[cell.gradio_name], use_space_attribute
                     )
                 )
         else:

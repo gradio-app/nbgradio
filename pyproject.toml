@@ -19,6 +19,7 @@ dependencies = [
     "mistune>=3.0.0",
     "click>=8.0.0",
     "toml>=0.10.0",
+    "huggingface_hub>=0.20.0",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",

@@ -49,7 +49,7 @@ class HTMLBuilder:
         gradio_apps, actual_port = gradio_apps
         self.port = actual_port
 
-        cells_html = render_cells(cells, gradio_apps)
+        cells_html = render_cells(cells, gradio_apps, self.mode)
 
         html_content = self._create_full_html(title, cells_html)
 
@@ -88,7 +88,7 @@ class HTMLBuilder:
         gradio_apps, actual_port = gradio_apps
         self.port = actual_port
 
-        cells_html = render_cells(cells, gradio_apps)
+        cells_html = render_cells(cells, gradio_apps, self.mode)
 
         fragment_html = self._create_fragment_html(cells_html)
 
@@ -196,6 +196,10 @@ body {
     overflow: hidden;
 }
 
+.cell:first-child {
+    margin-top: 20px;
+}
+
 .cell-markdown {
     padding: 12px;
     background: var(--markdown-bg);
@@ -248,7 +252,7 @@ body {
 
 .cell-code pre {
     margin: 0;
-    padding: 8px;
+    padding: 8px 8px 4px 8px;
     overflow-x: auto;
 }
 
@@ -260,12 +264,11 @@ body {
 }
 
 .cell-gradio {
-    margin: 5px 0;
+    margin-bottom: 10px;
 }
 
 .gradio-app {
     width: 100%;
-    min-height: 400px;
 }
 
 .gradio-loading-container {
@@ -273,7 +276,9 @@ body {
     align-items: center;
     justify-content: center;
     padding: 40px;
+    margin-bottom: 10px;
     background: var(--cell-bg);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     gap: 12px;
 }
