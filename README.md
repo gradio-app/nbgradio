@@ -19,6 +19,22 @@ pip install nbgradio
 
 ## 🛠️ Usage
 
+### Quickstart
+
+Try nbgradio instantly with our example notebook:
+
+```bash
+nbgradio build https://github.com/gradio-app/nbgradio/blob/main/test_notebook.ipynb
+```
+
+This will:
+- Download the example notebook from GitHub
+- Parse the Gradio app (`#nbgradio name="greet"`)
+- Generate a static HTML site with the live app embedded
+- Start a local server at `http://localhost:7860`
+
+Open your browser to see the result! The notebook contains a simple greeting app that you can interact with.
+
 ### Basic Usage
 
 Create a Jupyter notebook with Gradio cells marked with the `#nbgradio` comment:
@@ -65,6 +81,18 @@ nbgradio build notebook.ipynb --fragment --output-dir fragments
 #### Custom Port
 ```bash
 nbgradio build notebook.ipynb --port 8080
+```
+
+#### Using URLs
+```bash
+# GitHub notebooks (automatically converts blob URLs to raw)
+nbgradio build https://github.com/user/repo/blob/main/notebook.ipynb
+
+# Direct notebook URLs
+nbgradio build https://example.com/notebook.ipynb
+
+# Mix local files and URLs
+nbgradio build local.ipynb https://github.com/user/repo/blob/main/remote.ipynb
 ```
 
 ### Deploying to Hugging Face Spaces
@@ -162,6 +190,8 @@ Generated HTML includes:
 ```bash
 nbgradio build [OPTIONS] NOTEBOOKS...
 ```
+
+**NOTEBOOKS:** One or more Jupyter notebook files (.ipynb) or URLs
 
 **Options:**
 - `--mode [local|spaces]` - Deployment mode (default: local)

@@ -15,7 +15,7 @@ def cli():
 
 
 @cli.command()
-@click.argument("notebooks", nargs=-1, type=click.Path(exists=True, path_type=Path))
+@click.argument("notebooks", nargs=-1, type=str)
 @click.option(
     "--mode",
     type=click.Choice(["local", "spaces"]),
@@ -36,7 +36,7 @@ def cli():
 @click.option("--port", type=int, default=7860, help="Port for local Gradio apps")
 @click.option("--theme", help="Theme for the generated site (not implemented)")
 def build(
-    notebooks: List[Path],
+    notebooks: List[str],
     mode: str,
     spaces: bool,
     overwrite: bool,
@@ -44,16 +44,23 @@ def build(
     output_dir: Path,
     port: int,
     theme: str,
-    token: str,
 ):
     """
     Build static HTML websites from Jupyter notebooks with live Gradio apps.
 
-    NOTEBOOKS: One or more Jupyter notebook files (.ipynb)
+    NOTEBOOKS: One or more Jupyter notebook files (.ipynb) or URLs
     """
     if not notebooks:
         click.echo("Error: No notebook files specified", err=True)
         sys.exit(1)
+
+    # Validate notebooks (check if local files exist)
+    for notebook in notebooks:
+        if not notebook.startswith(('http://', 'https://')):
+            notebook_path = Path(notebook)
+            if not notebook_path.exists():
+                click.echo(f"Error: Notebook file not found: {notebook}", err=True)
+                sys.exit(1)
 
     try:
         click.echo(f"Parsing {len(notebooks)} notebook(s)...")
