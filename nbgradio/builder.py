@@ -1,0 +1,275 @@
+from pathlib import Path
+from typing import Dict, List, Optional
+
+from .parser import NotebookCell
+from .renderer import render_cells
+from .deployer import deploy_gradio_apps
+
+
+class HTMLBuilder:
+    """Builds HTML output from parsed notebooks."""
+    
+    def __init__(self, output_dir: Path, mode: str = "local", port: int = 7860):
+        self.output_dir = output_dir
+        self.mode = mode
+        self.port = port
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+    
+    def build_full_page(self, title: str, cells: List[NotebookCell], gradio_cells: Dict[str, List[str]]) -> Path:
+        """
+        Build a full HTML page.
+        
+        Args:
+            title: Page title
+            cells: List of notebook cells
+            gradio_cells: Dict mapping gradio names to code strings
+        
+        Returns:
+            Path to the generated HTML file
+        """
+        # Deploy Gradio apps and get URLs
+        gradio_apps = deploy_gradio_apps(gradio_cells, mode=self.mode, port=self.port)
+        
+        # Render cells to HTML
+        cells_html = render_cells(cells, gradio_apps)
+        
+        # Create full HTML page
+        html_content = self._create_full_html(title, cells_html)
+        
+        # Write to file
+        output_file = self.output_dir / "index.html"
+        output_file.write_text(html_content, encoding='utf-8')
+        
+        # Copy static assets
+        self._copy_static_assets()
+        
+        return output_file
+    
+    def build_fragment(self, notebook_name: str, cells: List[NotebookCell], gradio_cells: Dict[str, List[str]]) -> Path:
+        """
+        Build an HTML fragment.
+        
+        Args:
+            notebook_name: Name of the notebook
+            cells: List of notebook cells
+            gradio_cells: Dict mapping gradio names to code strings
+        
+        Returns:
+            Path to the generated HTML fragment
+        """
+        # Deploy Gradio apps and get URLs
+        gradio_apps = deploy_gradio_apps(gradio_cells, mode=self.mode, port=self.port)
+        
+        # Render cells to HTML
+        cells_html = render_cells(cells, gradio_apps)
+        
+        # Create fragment HTML
+        fragment_html = self._create_fragment_html(cells_html)
+        
+        # Create fragments directory
+        fragments_dir = self.output_dir / "fragments"
+        fragments_dir.mkdir(exist_ok=True)
+        
+        # Write to file
+        output_file = fragments_dir / f"{notebook_name}.html"
+        output_file.write_text(fragment_html, encoding='utf-8')
+        
+        return output_file
+    
+    def _create_full_html(self, title: str, cells_html: str) -> str:
+        """Create a full HTML page."""
+        return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{title}</title>
+    <link rel="stylesheet" href="static/style.css">
+    <script
+        type="module"
+        src="https://gradio.s3-us-west-2.amazonaws.com/5.49.1/gradio.js"
+    ></script>
+</head>
+<body>
+    <main class="nbgradio-content">
+        {cells_html}
+    </main>
+</body>
+</html>"""
+    
+    def _create_fragment_html(self, cells_html: str) -> str:
+        """Create an HTML fragment."""
+        return f"""<div class="nbgradio-fragment">
+    {cells_html}
+</div>"""
+    
+    def _copy_static_assets(self):
+        """Copy static assets to output directory."""
+        static_dir = self.output_dir / "static"
+        static_dir.mkdir(exist_ok=True)
+        
+        # Create CSS file
+        css_content = self._get_css_content()
+        css_file = static_dir / "style.css"
+        css_file.write_text(css_content, encoding='utf-8')
+    
+    def _get_css_content(self) -> str:
+        """Get CSS content for styling."""
+        return """
+/* nbgradio CSS */
+.nbgradio-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+}
+
+.nbgradio-fragment {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+}
+
+.cell {
+    margin-bottom: 20px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.cell-markdown {
+    padding: 20px;
+    background: #f8f9fa;
+    border-left: 4px solid #007acc;
+}
+
+.cell-markdown h1,
+.cell-markdown h2,
+.cell-markdown h3,
+.cell-markdown h4,
+.cell-markdown h5,
+.cell-markdown h6 {
+    margin-top: 0;
+    color: #333;
+}
+
+.cell-markdown p {
+    margin-bottom: 16px;
+}
+
+.cell-markdown code {
+    background: #e9ecef;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 0.9em;
+}
+
+.cell-markdown pre {
+    background: #f8f9fa;
+    padding: 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    border: 1px solid #e9ecef;
+}
+
+.cell-markdown pre code {
+    background: none;
+    padding: 0;
+}
+
+.cell-code {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+}
+
+.cell-code pre {
+    margin: 0;
+    padding: 16px;
+    overflow-x: auto;
+}
+
+.cell-code code {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.cell-gradio {
+    margin: 20px 0;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.gradio-app {
+    width: 100%;
+    min-height: 400px;
+}
+
+/* Syntax highlighting */
+.highlight {
+    background: #f8f9fa;
+}
+
+.highlight .c { color: #6a737d; font-style: italic; } /* Comment */
+.highlight .k { color: #d73a49; font-weight: bold; } /* Keyword */
+.highlight .n { color: #24292e; } /* Name */
+.highlight .o { color: #d73a49; } /* Operator */
+.highlight .p { color: #24292e; } /* Punctuation */
+.highlight .s { color: #032f62; } /* String */
+.highlight .nb { color: #005cc5; } /* Name.Builtin */
+.highlight .nf { color: #6f42c1; } /* Name.Function */
+.highlight .nn { color: #6f42c1; } /* Name.Namespace */
+.highlight .nt { color: #22863a; } /* Name.Tag */
+.highlight .nv { color: #005cc5; } /* Name.Variable */
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .nbgradio-content {
+        padding: 10px;
+    }
+    
+    .cell-markdown,
+    .cell-code {
+        padding: 12px;
+    }
+}
+"""
+
+
+def build_notebooks(
+    notebook_data: Dict[str, tuple],
+    output_dir: Path,
+    fragment_only: bool = False,
+    mode: str = "local",
+    port: int = 7860
+) -> List[Path]:
+    """
+    Build HTML output for multiple notebooks.
+    
+    Args:
+        notebook_data: Dict mapping notebook paths to parsed data
+        output_dir: Output directory
+        fragment_only: Whether to build fragments only
+        mode: Deployment mode
+        port: Port for local deployment
+    
+    Returns:
+        List of generated file paths
+    """
+    builder = HTMLBuilder(output_dir, mode=mode, port=port)
+    generated_files = []
+    
+    for notebook_path, (title, cells, gradio_cells) in notebook_data.items():
+        notebook_name = Path(notebook_path).stem
+        
+        if fragment_only:
+            # Build fragment only
+            fragment_file = builder.build_fragment(notebook_name, cells, gradio_cells)
+            generated_files.append(fragment_file)
+        else:
+            # Build full page
+            full_file = builder.build_full_page(title, cells, gradio_cells)
+            generated_files.append(full_file)
+    
+    return generated_files

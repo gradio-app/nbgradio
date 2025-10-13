@@ -4,13 +4,21 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nbgradio"
-description = "A small Python library created to help developers protect their applications from Server Side Request Forgery (SSRF) attacks."
+description = "Convert Jupyter notebooks to static HTML websites with live Gradio apps"
 authors = [
     { name = "Abubakar Abid", email = "abubakar@hf.co" }
 ]
 readme = "README.md"
 requires-python = ">3.9"
 dependencies = [
+    "nbformat>=5.0.0",
+    "gradio>=4.0.0",
+    "fastapi>=0.100.0",
+    "uvicorn>=0.20.0",
+    "pygments>=2.15.0",
+    "mistune>=3.0.0",
+    "click>=8.0.0",
+    "toml>=0.10.0",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -22,6 +30,9 @@ dynamic = ["version"]
 [project.urls]
 homepage = "https://github.com/gradio-app/nbgradio"
 repository = "https://github.com/gradio-app/nbgradio"
+
+[project.scripts]
+nbgradio = "nbgradio.cli:main"
 
 [project.optional-dependencies]
 dev = [
