@@ -12,7 +12,7 @@ pip install nbgradio
 
 ### Quickstart
 
-Try `nbgradio` after installing it, instantly with our example notebook by running:
+Try `nbgradio` instantly by running -- this launches `nbgradio` with this example [test notebook](https://github.com/gradio-app/nbgradio/blob/main/test_notebook.ipynb):
 
 ```bash
 nbgradio serve https://github.com/gradio-app/nbgradio/blob/main/test_notebook.ipynb
