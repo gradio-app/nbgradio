@@ -14,7 +14,13 @@ from fastapi.staticfiles import StaticFiles
 class GradioAppManager:
     """Manages Gradio app execution and deployment."""
 
-    def __init__(self, mode: str = "local", port: int = 7860, output_dir: Path = None, overwrite: bool = False):
+    def __init__(
+        self,
+        mode: str = "local",
+        port: int = 7860,
+        output_dir: Path = None,
+        overwrite: bool = False,
+    ):
         self.mode = mode
         self.port = port
         self.output_dir = output_dir or Path("site")
@@ -38,7 +44,7 @@ class GradioAppManager:
                 full_code = "\n".join(code_strings)
 
                 lines = full_code.split("\n")
-                nbgradio_pattern = re.compile(r'#\s*nbgradio')
+                nbgradio_pattern = re.compile(r"#\s*nbgradio")
                 lines = [
                     line for line in lines if not nbgradio_pattern.match(line.strip())
                 ]
@@ -67,7 +73,7 @@ class GradioAppManager:
                 if gradio_app is None:
                     continue
 
-                if hasattr(gradio_app, 'dev_mode'):
+                if hasattr(gradio_app, "dev_mode"):
                     gradio_app.dev_mode = False
 
                 if self.mode == "local":
@@ -100,11 +106,7 @@ class GradioAppManager:
             )
 
         for app_name, gradio_app in self.apps.items():
-            gr.mount_gradio_app(
-                self.fastapi_app, 
-                gradio_app, 
-                path=f"/{app_name}"
-            )
+            gr.mount_gradio_app(self.fastapi_app, gradio_app, path=f"/{app_name}")
 
         index_file = self.output_dir / "index.html"
         if index_file.exists():
@@ -114,10 +116,7 @@ class GradioAppManager:
                 return FileResponse(str(index_file))
 
         config = uvicorn.Config(
-            self.fastapi_app, 
-            host="0.0.0.0", 
-            port=self.port, 
-            log_level="warning"
+            self.fastapi_app, host="0.0.0.0", port=self.port, log_level="warning"
         )
         self.server = uvicorn.Server(config)
 
@@ -127,7 +126,9 @@ class GradioAppManager:
         print(f"✅ nbgradio development server started!")
         print(f"   📖 Main page: http://localhost:{self.port}/")
         for app_name in self.apps:
-            print(f"   ⚡ Gradio app '{app_name}': http://localhost:{self.port}/{app_name}")
+            print(
+                f"   ⚡ Gradio app '{app_name}': http://localhost:{self.port}/{app_name}"
+            )
 
     def stop_local_server(self):
         """Stop the local server."""
@@ -139,18 +140,20 @@ _manager = None
 
 
 def deploy_gradio_apps(
-    gradio_cells: Dict[str, List[str]], 
-    mode: str = "local", 
-    port: int = 7860, 
+    gradio_cells: Dict[str, List[str]],
+    mode: str = "local",
+    port: int = 7860,
     output_dir: Path = None,
-    overwrite: bool = False
+    overwrite: bool = False,
 ) -> Dict[str, str]:
     """Deploy Gradio apps and return their URLs."""
     global _manager
 
     if _manager and _manager.server:
         _manager.stop_local_server()
-    _manager = GradioAppManager(mode=mode, port=port, output_dir=output_dir, overwrite=overwrite)
+    _manager = GradioAppManager(
+        mode=mode, port=port, output_dir=output_dir, overwrite=overwrite
+    )
 
     app_urls = _manager.execute_gradio_cells(gradio_cells)
 

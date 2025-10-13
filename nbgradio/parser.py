@@ -22,7 +22,9 @@ class NotebookParser:
     """Parses Jupyter notebooks and extracts Gradio cells."""
 
     def __init__(self):
-        self.gradio_pattern = re.compile(r'#\s*nbgradio\s+name\s*=\s*["\']([^"\']+)["\']')
+        self.gradio_pattern = re.compile(
+            r'#\s*nbgradio\s+name\s*=\s*["\']([^"\']+)["\']'
+        )
 
     def parse_notebook(
         self, notebook_path: Union[str, Path]
