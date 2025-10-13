@@ -190,7 +190,7 @@ nbgradio build [OPTIONS] NOTEBOOKS...
 
 ## 📄 Requirements
 
-- Python ≥ 3.9
+- Python ≥ 3.10
 - Jupyter notebooks with nbformat ≥ 5.0
 - Gradio ≥ 5.0
 

@@ -30,10 +30,27 @@ class CellRenderer:
             return f"<div class='cell cell-{cell.cell_type}'>{html.escape(cell.source)}</div>"
 
     def render_gradio_cell(self, gradio_name: str, app_url: str) -> str:
-        """Render a Gradio cell with Web Component."""
+        """Render a Gradio cell with Web Component and loading state."""
         return f"""
-<div class="cell cell-gradio">
-    <gradio-app src="{app_url}" class="gradio-app"></gradio-app>
+<div class="cell cell-gradio" id="gradio-cell-{gradio_name}">
+    <div class="gradio-loading-container">
+        <div class="gradio-spinner"></div>
+        <span class="gradio-loading-text">Loading...</span>
+    </div>
+    <gradio-app src="{app_url}" class="gradio-app" style="display: none;"></gradio-app>
+    <script>
+        (function() {{
+            const gradioApp = document.querySelector('#gradio-cell-{gradio_name} gradio-app');
+            const loadingContainer = document.querySelector('#gradio-cell-{gradio_name} .gradio-loading-container');
+            
+            function handleLoadComplete() {{
+                loadingContainer.style.display = 'none';
+                gradioApp.style.display = 'block';
+            }}
+            
+            gradioApp.addEventListener('render', handleLoadComplete);
+        }})();
+    </script>
 </div>
 """
 

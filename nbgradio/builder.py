@@ -263,11 +263,51 @@ body {
     margin: 5px 0;
     border-radius: 8px;
     overflow: hidden;
+    background: var(--cell-bg);
+    border: 1px solid var(--border-color);
 }
 
 .gradio-app {
     width: 100%;
     min-height: 400px;
+}
+
+.gradio-loading-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background: var(--cell-bg);
+    border-radius: 8px;
+    gap: 12px;
+}
+
+.gradio-spinner {
+    width: 20px;
+    height: 20px;
+    border: 3px solid #2c2c2c;
+    border-top: 3px solid #ff7c00;
+    border-radius: 50%;
+    animation: gradio-spin 1s linear infinite;
+}
+
+.gradio-loading-text {
+    color: var(--text-color);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+@keyframes gradio-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@media (prefers-color-scheme: dark) {
+    .gradio-spinner {
+        border: 3px solid #404040;
+        border-top: 3px solid #ff7c00;
+    }
 }
 
 /* Responsive design */
