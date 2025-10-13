@@ -12,14 +12,14 @@ pip install nbgradio
 
 ### Quickstart
 
-Try `nbgradio` instantly by running -- this launches `nbgradio` with this example [test notebook](https://github.com/gradio-app/nbgradio/blob/main/test_notebook.ipynb):
+Try `nbgradio` instantly by running:
 
 ```bash
 nbgradio serve https://github.com/gradio-app/nbgradio/blob/main/test_notebook.ipynb
 ```
 
 This will:
-- Download the example notebook from GitHub
+- Download [this example notebook](https://github.com/gradio-app/nbgradio/blob/main/test_notebook.ipynb) from GitHub
 - Extract the Gradio apps from any cells that contain the Gradio Cell Syntax (`#nbgradio` comment in the first line)
 - Start a local FastAPI server at `http://localhost:7860` and launch each Gradio app on a separate page on that server.
 - Generate a static HTML site in a `/site` directory with an `index.html` that is served at the root `http://localhost:7860`.
