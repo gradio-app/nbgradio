@@ -22,7 +22,7 @@ class NotebookParser:
     """Parses Jupyter notebooks and extracts Gradio cells."""
 
     def __init__(self):
-        self.gradio_pattern = re.compile(r'#nbgradio\s+name\s*=\s*["\']([^"\']+)["\']')
+        self.gradio_pattern = re.compile(r'#\s*nbgradio\s+name\s*=\s*["\']([^"\']+)["\']')
 
     def parse_notebook(
         self, notebook_path: Union[str, Path]
@@ -60,15 +60,19 @@ class NotebookParser:
             notebook_cell = NotebookCell(cell_type, source, cell_id=f"cell_{i}")
 
             if cell_type == "code":
+                print(f"DEBUG: Checking code cell with source: {repr(source[:100])}")
                 match = self.gradio_pattern.search(source)
                 if match:
                     gradio_name = match.group(1)
+                    print(f"DEBUG: Found Gradio cell '{gradio_name}'")
                     notebook_cell.is_gradio = True
                     notebook_cell.gradio_name = gradio_name
 
                     if gradio_name not in gradio_cells:
                         gradio_cells[gradio_name] = []
                     gradio_cells[gradio_name].append(source)
+                else:
+                    print(f"DEBUG: No Gradio pattern match found")
 
             cells.append(notebook_cell)
 
