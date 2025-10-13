@@ -156,45 +156,17 @@ nbgradio build [OPTIONS] NOTEBOOKS...
 **NOTEBOOKS:** One or more Jupyter notebook files (.ipynb) or URLs
 
 **Options:**
-- `--mode [local|spaces]` - Deployment mode (default: local)
 - `--spaces` - Deploy Gradio apps to Hugging Face Spaces
 - `--overwrite` - Overwrite existing Spaces (use with caution)
 - `--fragment` - Output HTML fragments instead of full pages
 - `--output-dir PATH` - Output directory (default: site)
 - `--port INTEGER` - Port for local Gradio apps (default: 7860)
-- `--theme TEXT` - Theme for generated site (not yet implemented)
-
-## 🧪 Development
-
-### Running Tests
-
-```bash
-pip install -e ".[dev]"
-pytest tests/
-```
-
-### Code Quality
-
-```bash
-ruff check nbgradio/ tests/
-ruff format nbgradio/ tests/
-```
 
 ## 📄 Requirements
 
 - Python ≥ 3.9
 - Jupyter notebooks with nbformat ≥ 5.0
 - Gradio ≥ 5.0
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes
-4. Run tests (`pytest`)
-5. Commit your changes (`git commit -m 'Add amazing feature'`)
-6. Push to the branch (`git push origin feature/amazing-feature`)
-7. Open a Pull Request
 
 ## 📜 License
 
