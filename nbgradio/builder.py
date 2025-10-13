@@ -29,22 +29,17 @@ class HTMLBuilder:
         Returns:
             Path to the generated HTML file
         """
-        # Deploy Gradio apps and get URLs
         gradio_apps = deploy_gradio_apps(
             gradio_cells, mode=self.mode, port=self.port, output_dir=self.output_dir
         )
 
-        # Render cells to HTML
         cells_html = render_cells(cells, gradio_apps)
 
-        # Create full HTML page
         html_content = self._create_full_html(title, cells_html)
 
-        # Write to file
         output_file = self.output_dir / "index.html"
         output_file.write_text(html_content, encoding="utf-8")
 
-        # Copy static assets
         self._copy_static_assets()
 
         return output_file
@@ -66,22 +61,17 @@ class HTMLBuilder:
         Returns:
             Path to the generated HTML fragment
         """
-        # Deploy Gradio apps and get URLs
         gradio_apps = deploy_gradio_apps(
             gradio_cells, mode=self.mode, port=self.port, output_dir=self.output_dir
         )
 
-        # Render cells to HTML
         cells_html = render_cells(cells, gradio_apps)
 
-        # Create fragment HTML
         fragment_html = self._create_fragment_html(cells_html)
 
-        # Create fragments directory
         fragments_dir = self.output_dir / "fragments"
         fragments_dir.mkdir(exist_ok=True)
 
-        # Write to file
         output_file = fragments_dir / f"{notebook_name}.html"
         output_file.write_text(fragment_html, encoding="utf-8")
 
@@ -119,7 +109,6 @@ class HTMLBuilder:
         static_dir = self.output_dir / "static"
         static_dir.mkdir(exist_ok=True)
 
-        # Create CSS file
         css_content = self._get_css_content()
         css_file = static_dir / "style.css"
         css_file.write_text(css_content, encoding="utf-8")
@@ -128,11 +117,9 @@ class HTMLBuilder:
         """Get CSS content for styling."""
         from pygments.formatters import HtmlFormatter
 
-        # Light theme syntax highlighting
         formatter = HtmlFormatter(style="default")
         pygments_css = formatter.get_style_defs(".highlight")
 
-        # Dark theme syntax highlighting
         formatter_dark = HtmlFormatter(style="monokai")
         pygments_css_dark = formatter_dark.get_style_defs(".highlight")
 
@@ -317,11 +304,9 @@ def build_notebooks(
         notebook_name = Path(notebook_path).stem
 
         if fragment_only:
-            # Build fragment only
             fragment_file = builder.build_fragment(notebook_name, cells, gradio_cells)
             generated_files.append(fragment_file)
         else:
-            # Build full page
             full_file = builder.build_full_page(title, cells, gradio_cells)
             generated_files.append(full_file)
 

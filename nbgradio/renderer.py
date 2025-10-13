@@ -23,7 +23,6 @@ class CellRenderer:
         if cell.cell_type == "markdown":
             return self._render_markdown(cell.source)
         elif cell.cell_type == "code":
-            # Skip rendering Gradio cells as code
             if cell.is_gradio and skip_gradio:
                 return ""
             return self._render_code(cell.source)
@@ -45,20 +44,16 @@ class CellRenderer:
     def _render_code(self, source: str) -> str:
         """Render code source with syntax highlighting."""
         try:
-            # Try to detect language from first line
             lines = source.split("\n")
             first_line = lines[0].strip()
 
             if first_line.startswith("%%"):
-                # Magic command, extract language
                 lang = first_line[2:].split()[0]
                 code_source = "\n".join(lines[1:])
             elif first_line.startswith("#"):
-                # Comment, assume Python
                 lang = "python"
                 code_source = source
             else:
-                # Default to Python
                 lang = "python"
                 code_source = source
 
@@ -71,7 +66,6 @@ class CellRenderer:
             return f'<div class="cell cell-code"><pre><code>{highlighted}</code></pre></div>'
 
         except Exception:
-            # Fallback to plain text
             escaped_source = html.escape(source)
             return f'<div class="cell cell-code"><pre><code>{escaped_source}</code></pre></div>'
 
@@ -94,16 +88,13 @@ def render_cells(
 
     for cell in cells:
         if cell.is_gradio:
-            # If we have a Gradio cell, render it as a web component if we have the app URL
             if gradio_apps and cell.gradio_name in gradio_apps:
                 html_parts.append(
                     renderer.render_gradio_cell(
                         cell.gradio_name, gradio_apps[cell.gradio_name]
                     )
                 )
-            # Skip rendering the code for Gradio cells
         else:
-            # Render non-Gradio cells normally
             html_parts.append(renderer.render_cell(cell, skip_gradio=False))
 
     return "\n".join(html_parts)

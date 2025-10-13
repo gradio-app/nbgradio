@@ -34,7 +34,6 @@ class NotebookParser:
         with open(notebook_path, "r", encoding="utf-8") as f:
             nb = nbformat.read(f, as_version=4)
 
-        # Extract notebook title from filename or first markdown cell
         title = self._extract_title(nb, notebook_path)
 
         cells = []
@@ -44,13 +43,11 @@ class NotebookParser:
             cell_type = cell.cell_type
             source = cell.source
 
-            # Handle multi-line source
             if isinstance(source, list):
                 source = "".join(source)
 
             notebook_cell = NotebookCell(cell_type, source, cell_id=f"cell_{i}")
 
-            # Check if this is a Gradio cell
             if cell_type == "code":
                 match = self.gradio_pattern.search(source)
                 if match:
@@ -68,18 +65,15 @@ class NotebookParser:
 
     def _extract_title(self, nb: nbformat.NotebookNode, notebook_path: Path) -> str:
         """Extract title from notebook metadata or filename."""
-        # Try to get title from notebook metadata
         if "title" in nb.metadata:
             return nb.metadata["title"]
 
-        # Try to extract from first markdown cell
         for cell in nb.cells:
             if cell.cell_type == "markdown":
                 source = cell.source
                 if isinstance(source, list):
                     source = "".join(source)
 
-                # Look for # Title pattern
                 lines = source.split("\n")
                 for line in lines:
                     line = line.strip()
@@ -87,7 +81,6 @@ class NotebookParser:
                         return line[2:].strip()
                 break
 
-        # Fallback to filename
         return notebook_path.stem.replace("_", " ").replace("-", " ").title()
 
 

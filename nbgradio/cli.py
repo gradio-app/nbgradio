@@ -55,11 +55,9 @@ def build(
         sys.exit(1)
 
     try:
-        # Parse notebooks
         click.echo(f"Parsing {len(notebooks)} notebook(s)...")
         notebook_data = parse_notebooks(notebooks)
 
-        # Build HTML output
         click.echo(f"Building HTML output in {output_dir}...")
         generated_files = build_notebooks(
             notebook_data=notebook_data,
@@ -69,7 +67,6 @@ def build(
             port=port,
         )
 
-        # Report results
         click.echo(f"Successfully generated {len(generated_files)} file(s):")
         for file_path in generated_files:
             click.echo(f"  - {file_path}")
@@ -81,7 +78,6 @@ def build(
             click.echo("\n💡 Tip: The main page shows your full notebook with embedded Gradio apps")
             click.echo("   Press Ctrl+C to stop the server")
             
-            # Keep the server running
             try:
                 while True:
                     import time
