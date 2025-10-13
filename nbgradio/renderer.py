@@ -42,13 +42,49 @@ class CellRenderer:
         (function() {{
             const gradioApp = document.querySelector('#gradio-cell-{gradio_name} gradio-app');
             const loadingContainer = document.querySelector('#gradio-cell-{gradio_name} .gradio-loading-container');
+            let isLoaded = false;
+            let checkCount = 0;
+            const maxChecks = 40; // 20 seconds max
             
             function handleLoadComplete() {{
-                loadingContainer.style.display = 'none';
-                gradioApp.style.display = 'block';
+                if (!isLoaded) {{
+                    isLoaded = true;
+                    console.log('Gradio app loaded for {gradio_name}');
+                    loadingContainer.style.display = 'none';
+                    gradioApp.style.display = 'block';
+                }}
             }}
             
-            gradioApp.addEventListener('render', handleLoadComplete);
+            // Try multiple event types that Gradio might emit
+            const events = ['render', 'loaded', 'ready', 'mount'];
+            events.forEach(event => {{
+                gradioApp.addEventListener(event, handleLoadComplete);
+            }});
+            
+            // Fallback: Check if the Gradio app has content loaded
+            const checkLoaded = () => {{
+                checkCount++;
+                
+                // Multiple detection methods
+                const hasShadowContent = gradioApp.shadowRoot && gradioApp.shadowRoot.children.length > 0;
+                const hasVisibleContent = gradioApp.offsetHeight > 100; // App has some height
+                const hasIframe = gradioApp.querySelector('iframe');
+                const hasGradioContent = gradioApp.innerHTML.includes('gradio') || 
+                                       (gradioApp.shadowRoot && 
+                                        gradioApp.shadowRoot.innerHTML.includes('gradio'));
+                
+                if (hasShadowContent || hasVisibleContent || hasIframe || hasGradioContent) {{
+                    handleLoadComplete();
+                }} else if (checkCount < maxChecks) {{
+                    setTimeout(checkLoaded, 500);
+                }} else {{
+                    // Give up after maxChecks attempts and show the app anyway
+                    handleLoadComplete();
+                }}
+            }};
+            
+            // Start checking after a short delay
+            setTimeout(checkLoaded, 1000);
         }})();
     </script>
 </div>

@@ -261,10 +261,6 @@ body {
 
 .cell-gradio {
     margin: 5px 0;
-    border-radius: 8px;
-    overflow: hidden;
-    background: var(--cell-bg);
-    border: 1px solid var(--border-color);
 }
 
 .gradio-app {

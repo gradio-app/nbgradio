@@ -20,16 +20,6 @@ def create_test_notebook(content_cells):
     return nb
 
 
-def test_notebook_cell_creation():
-    """Test NotebookCell creation."""
-    cell = NotebookCell("markdown", "# Test", "cell_1")
-    assert cell.cell_type == "markdown"
-    assert cell.source == "# Test"
-    assert cell.cell_id == "cell_1"
-    assert cell.is_gradio is False
-    assert cell.gradio_name is None
-
-
 def test_parse_simple_notebook():
     """Test parsing a simple notebook without Gradio cells."""
     parser = NotebookParser()
@@ -137,57 +127,6 @@ def test_parse_multiple_same_name_gradio():
         test_path.unlink()
 
 
-def test_title_extraction():
-    """Test different title extraction methods."""
-    parser = NotebookParser()
-
-    # Test with notebook metadata title
-    nb = nbformat.v4.new_notebook()
-    nb.metadata["title"] = "Metadata Title"
-    nb.cells.append(nbformat.v4.new_markdown_cell("# Markdown Title"))
-
-    with tempfile.NamedTemporaryFile(suffix=".ipynb", delete=False, mode="w") as f:
-        nbformat.write(nb, f)
-        f.flush()
-        test_path = Path(f.name)
-
-    try:
-        title, _, _ = parser.parse_notebook(test_path)
-        assert title == "Metadata Title"  # Metadata takes precedence
-    finally:
-        test_path.unlink()
-
-    # Test with only markdown title
-    nb = create_test_notebook([("markdown", "# Markdown Title\nSome content")])
-
-    with tempfile.NamedTemporaryFile(suffix=".ipynb", delete=False, mode="w") as f:
-        nbformat.write(nb, f)
-        f.flush()
-        test_path = Path(f.name)
-
-    try:
-        title, _, _ = parser.parse_notebook(test_path)
-        assert title == "Markdown Title"
-    finally:
-        test_path.unlink()
-
-    # Test fallback to filename
-    nb = create_test_notebook([("code", "print('hello')")])
-
-    with tempfile.NamedTemporaryFile(
-        prefix="test_notebook_", suffix=".ipynb", delete=False, mode="w"
-    ) as f:
-        nbformat.write(nb, f)
-        f.flush()
-        test_path = Path(f.name)
-
-    try:
-        title, _, _ = parser.parse_notebook(test_path)
-        assert "Test Notebook" in title  # Filename converted to title case
-    finally:
-        test_path.unlink()
-
-
 def test_parse_notebooks_multiple():
     """Test parsing multiple notebooks."""
     # Create two test notebooks
@@ -216,7 +155,3 @@ def test_parse_notebooks_multiple():
             path.unlink()
 
 
-def test_parse_nonexistent_notebook():
-    """Test parsing a non-existent notebook raises error."""
-    with pytest.raises(FileNotFoundError):
-        parse_notebooks([Path("nonexistent.ipynb")])

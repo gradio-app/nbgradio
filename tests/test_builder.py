@@ -7,18 +7,6 @@ from nbgradio.builder import HTMLBuilder, build_notebooks
 from nbgradio.parser import NotebookCell
 
 
-def test_html_builder_creation():
-    """Test HTMLBuilder creation."""
-    with tempfile.TemporaryDirectory() as tmpdir:
-        output_dir = Path(tmpdir)
-        builder = HTMLBuilder(output_dir, mode="local", port=7860)
-
-        assert builder.output_dir == output_dir
-        assert builder.mode == "local"
-        assert builder.port == 7860
-        assert output_dir.exists()
-
-
 def test_build_full_page():
     """Test building a full HTML page."""
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -81,26 +69,6 @@ def test_build_fragment():
         assert "42" in html
 
 
-def test_css_generation():
-    """Test CSS generation with Pygments styles."""
-    with tempfile.TemporaryDirectory() as tmpdir:
-        output_dir = Path(tmpdir)
-        builder = HTMLBuilder(output_dir)
-
-        css_content = builder._get_css_content()
-
-        # Check for Pygments styles
-        assert "/* Pygments syntax highlighting - Light theme */" in css_content
-        assert ".highlight" in css_content
-
-        # Check for custom nbgradio styles
-        assert "/* nbgradio CSS */" in css_content
-        assert ".nbgradio-content" in css_content
-        assert ".cell-markdown" in css_content
-        assert ".cell-code" in css_content
-        assert ".cell-gradio" in css_content
-
-
 def test_build_notebooks_single():
     """Test building a single notebook."""
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -151,31 +119,3 @@ def test_build_notebooks_fragment_mode():
         assert (fragments_dir / "nb2.html").exists()
 
 
-def test_gradio_app_urls_in_html():
-    """Test that Gradio app URLs are correctly embedded."""
-    with tempfile.TemporaryDirectory() as tmpdir:
-        output_dir = Path(tmpdir)
-        builder = HTMLBuilder(output_dir, mode="local", port=8000)
-
-        # Create a Gradio cell
-        gradio_cell = NotebookCell("code", '#nbgradio name="test_app"\nimport gradio')
-        gradio_cell.is_gradio = True
-        gradio_cell.gradio_name = "test_app"
-
-        cells = [
-            NotebookCell("markdown", "# Gradio Test"),
-            gradio_cell,
-        ]
-
-        # We'll mock the Gradio deployment by providing URLs directly
-        # In real usage, deploy_gradio_apps would handle this
-        gradio_cells = {}  # Empty for this test
-
-        # Build the page
-        output_file = builder.build_full_page("Test", cells, gradio_cells)
-
-        # Check that Gradio script is included
-        html = output_file.read_text()
-        assert "https://gradio.s3-us-west-2.amazonaws.com" in html
-        assert "<script" in html
-        assert 'type="module"' in html

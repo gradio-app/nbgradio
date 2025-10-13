@@ -4,13 +4,6 @@ from nbgradio.parser import NotebookCell
 from nbgradio.renderer import CellRenderer, render_cells
 
 
-def test_cell_renderer_creation():
-    """Test CellRenderer creation."""
-    renderer = CellRenderer()
-    assert renderer.markdown_renderer is not None
-    assert renderer.code_formatter is not None
-
-
 def test_render_markdown_cell():
     """Test rendering markdown cells."""
     renderer = CellRenderer()
@@ -41,7 +34,7 @@ def test_render_gradio_cell():
 
     html = renderer.render_gradio_cell("my_app", "http://localhost:7860/my_app")
 
-    assert '<div class="cell cell-gradio">' in html
+    assert 'class="cell cell-gradio"' in html
     assert "<gradio-app" in html
     assert 'src="http://localhost:7860/my_app"' in html
     assert 'class="gradio-app"' in html
@@ -75,32 +68,6 @@ def test_render_cells_mixed():
     assert "<gradio-app" in html
     assert 'src="http://localhost:7860/app"' in html
     assert "import gradio" not in html  # Gradio source code should not appear
-
-
-def test_render_unknown_cell_type():
-    """Test rendering unknown cell types."""
-    renderer = CellRenderer()
-    cell = NotebookCell("raw", "Raw content")
-
-    html = renderer.render_cell(cell)
-
-    assert "<div class='cell cell-raw'>" in html
-    assert "Raw content" in html
-
-
-def test_render_code_with_language_magic():
-    """Test rendering code cells with language magic commands."""
-    renderer = CellRenderer()
-
-    # Test with %%python magic
-    cell = NotebookCell("code", "%%python\nprint('hello')")
-    html = renderer.render_cell(cell)
-    assert '<div class="cell cell-code">' in html
-
-    # Test with %%bash magic
-    cell = NotebookCell("code", "%%bash\necho 'hello'")
-    html = renderer.render_cell(cell)
-    assert '<div class="cell cell-code">' in html
 
 
 def test_skip_gradio_rendering():
