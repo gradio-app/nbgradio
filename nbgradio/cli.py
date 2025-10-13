@@ -75,11 +75,26 @@ def build(
             click.echo(f"  - {file_path}")
 
         if mode == "local":
-            click.echo(f"\nLocal Gradio apps running on http://localhost:{port}")
-            click.echo("Press Ctrl+C to stop the server")
+            click.echo("\n🚀 Development server ready!")
+            click.echo(f"   📖 View your notebook: http://localhost:{port}/")
+            click.echo(f"   ⚡ Individual Gradio apps available at: http://localhost:{port}/<app_name>")
+            click.echo("\n💡 Tip: The main page shows your full notebook with embedded Gradio apps")
+            click.echo("   Press Ctrl+C to stop the server")
+            
+            # Keep the server running
+            try:
+                while True:
+                    import time
+                    time.sleep(1)
+            except KeyboardInterrupt:
+                click.echo("\n👋 Server stopped. Goodbye!")
+                return
 
+    except KeyboardInterrupt:
+        click.echo("\n👋 Server stopped. Goodbye!")
+        sys.exit(0)
     except Exception as e:
-        click.echo(f"Error: {e}", err=True)
+        click.echo(f"❌ Error: {e}", err=True)
         sys.exit(1)
 
 

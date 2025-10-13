@@ -30,7 +30,9 @@ class HTMLBuilder:
             Path to the generated HTML file
         """
         # Deploy Gradio apps and get URLs
-        gradio_apps = deploy_gradio_apps(gradio_cells, mode=self.mode, port=self.port)
+        gradio_apps = deploy_gradio_apps(
+            gradio_cells, mode=self.mode, port=self.port, output_dir=self.output_dir
+        )
 
         # Render cells to HTML
         cells_html = render_cells(cells, gradio_apps)
@@ -65,7 +67,9 @@ class HTMLBuilder:
             Path to the generated HTML fragment
         """
         # Deploy Gradio apps and get URLs
-        gradio_apps = deploy_gradio_apps(gradio_cells, mode=self.mode, port=self.port)
+        gradio_apps = deploy_gradio_apps(
+            gradio_cells, mode=self.mode, port=self.port, output_dir=self.output_dir
+        )
 
         # Render cells to HTML
         cells_html = render_cells(cells, gradio_apps)
