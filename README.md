@@ -1,4 +1,7 @@
-# nbgradio 🧩
+# nbgradio
+
+<img width="742" height="372" alt="image" src="https://github.com/user-attachments/assets/bc4dfbdd-9373-4c96-a7ce-a72a097002f6" />
+
 
 Convert Jupyter notebooks to static HTML websites with **live Gradio apps** embedded using Web Components.
 
