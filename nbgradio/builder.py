@@ -123,7 +123,15 @@ class HTMLBuilder:
 
     def _create_fragment_html(self, cells_html: str) -> str:
         """Create an HTML fragment."""
-        return f"""<div class="nbgradio-fragment">
+        css_content = self._get_css_content()
+        return f"""<style>
+{css_content}
+</style>
+<script
+    type="module"
+    src="https://gradio.s3-us-west-2.amazonaws.com/5.49.1/gradio.js"
+></script>
+<div class="nbgradio-fragment">
     {cells_html}
 </div>"""
 
@@ -244,6 +252,14 @@ body {
     padding: 0;
 }
 
+.notebook-content pre {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    padding: 1.5rem;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+}
+
 .cell-code {
     background: var(--cell-bg);
     border: 1px solid var(--border-color);
@@ -252,7 +268,7 @@ body {
 
 .cell-code pre {
     margin: 0;
-    padding: 8px 8px 4px 8px;
+    padding: 8px 8px 0px 8px;
     overflow-x: auto;
 }
 
