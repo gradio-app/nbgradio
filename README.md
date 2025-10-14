@@ -4,7 +4,7 @@
 </p>
 
 
-Convert Jupyter notebooks to static HTML websites with **live Gradio apps** embedded using Web Components.
+**`nbgradio`**: convert Jupyter notebooks to static HTML websites with **live, embedded Gradio apps**.
 
 ## Installation
 
