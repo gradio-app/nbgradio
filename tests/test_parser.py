@@ -4,9 +4,8 @@ import tempfile
 from pathlib import Path
 
 import nbformat
-import pytest
 
-from nbgradio.parser import NotebookCell, NotebookParser, parse_notebooks
+from nbgradio.parser import NotebookParser, parse_notebooks
 
 
 def create_test_notebook(content_cells):

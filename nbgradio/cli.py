@@ -192,8 +192,8 @@ def serve(
             
             # Start a simple HTTP server for testing
             import http.server
-            import socketserver
             import os
+            import socketserver
             
             os.chdir(output_dir)
             
