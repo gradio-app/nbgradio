@@ -156,6 +156,24 @@ Generated HTML includes:
 <gradio-app src="http://localhost:7860/greet" class="gradio-app"></gradio-app>
 ```
 
+## Example Usage in a Static Website
+
+When building static websites, you can use nbgradio with the `--fragment` flag to generate HTML fragments that can be styled and integrated into larger websites. This is particularly useful when you want to incorporate interactive Jupyter notebooks with Gradio apps into an existing site design.
+
+For a live example, check out [this recipe website](https://abidlabs-closed2open.static.hf.space/recipes/test_notebook.html) which uses nbgradio-generated fragments. The site was built using a script that processes notebooks with nbgradio - see the [full implementation here](https://huggingface.co/spaces/abidlabs/closed2open/blob/main/generate_recipes.py). Here's the key excerpt showing how nbgradio is called programmatically:
+
+```python
+cmd = [
+    "nbgradio", "build", 
+    str(notebook_path),
+    "--spaces",
+    "--fragment",
+    "--output-dir", str(temp_dir)
+]
+```
+
+This approach allows you to generate HTML fragments from notebooks that can be embedded into your site's templates, maintaining consistent styling and layout while adding interactive Gradio components where needed.
+
 ## ⚙️ CLI Reference
 
 ### `nbgradio serve` - Build and serve with live Gradio apps
